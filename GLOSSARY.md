@@ -1,0 +1,54 @@
+# CS2 Skin Tracker
+
+Suivi de la valeur d'inventaires CS2 et aide à la décision de vente et d'achat.
+
+## Inventaire
+
+**Skin**:
+Un objet du marché CS2 identifié par son nom complet, usure comprise (par exemple « AK-47 | Redline (Well-Worn) »). C'est le skin qui a un cours.
+_Avoid_: item, objet, article
+
+**Exemplaire**:
+Un skin précis possédé par un utilisateur dans son inventaire Steam. Deux Redline identiques font deux exemplaires du même skin, chacun avec son propre prix d'achat.
+_Avoid_: asset, copie, skin (pour désigner l'objet possédé)
+
+**Prix d'achat**:
+Le montant en euros que l'utilisateur a payé pour un exemplaire, avec sa date d'achat, saisis à la main. Facultatif.
+
+**Tracé estimé**:
+La ligne droite tracée entre le prix d'achat d'un exemplaire et le premier point réel du cours. C'est une aide visuelle, pas une donnée relevée.
+_Avoid_: historique, cours estimé
+
+## Prix
+
+**Annonce**:
+Un prix demandé par un vendeur sur une place de marché, pas encore payé par personne.
+_Avoid_: listing, offre, prix (seul)
+
+**Vente**:
+Un prix réellement payé lors d'une transaction conclue.
+_Avoid_: transaction, sale
+
+**Type de prix**:
+La nature d'un prix relevé : annonce ou vente.
+
+**Source**:
+Une place de marché ou un service dont on relève les prix (Skinport, CSFloat, Steam…).
+_Avoid_: provider, marketplace, API
+
+**Source de référence**:
+La source unique dont le cours sert à calculer les signaux. Ce n'est pas forcément la place où l'utilisateur vend : on suppose que le cours évolue pareil sur toutes les places, seul le niveau change.
+
+**Cours**:
+L'évolution dans le temps du prix de vente médian d'un skin sur la source de référence, accompagné du nombre de ventes. C'est sur lui que portent les signaux.
+_Avoid_: courbe, tendance, prix du marché
+
+## Signaux
+
+**Signal**:
+Une recommandation d'achat, de vente ou d'attente pour un skin, calculée sur une seule source et un seul type de prix, et expliquée en une phrase.
+_Avoid_: conseil, alerte
+
+**Horizon**:
+La fenêtre de temps sur laquelle un signal est calculé : court terme (7 jours) ou tendance (30 à 90 jours). Indépendant de la période affichée sur le graphique.
+_Avoid_: période, timeframe

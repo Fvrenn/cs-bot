@@ -1,0 +1,3 @@
+# Stack : FastAPI, worker Python, Next.js et PostgreSQL
+
+Le projet part de zéro. On reprend l'architecture du projet précédent décrite dans le brief, avec les versions stables actuelles : `api` en FastAPI (SQLAlchemy async, Alembic), un `worker` Python séparé pour les relevés, `web` en Next.js (TypeScript strict, Tailwind, Recharts) et `db` en PostgreSQL. Elle colle aux exigences déjà posées : types du frontend générés depuis l'OpenAPI, quatre services Docker, worker en un seul exemplaire, déploiement futur sur Dokploy. Une app Next.js seule serait plus courte à écrire, mais les relevés tournent mieux dans un process Python dédié, et l'utilisateur connaît déjà cette stack.
