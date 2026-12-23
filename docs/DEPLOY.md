@@ -1,138 +1,53 @@
-# Déployer sur le serveur
+# Déployer
 
-Ton serveur a déjà un Nginx sur les ports 80 et 443, une autre app sur le port 3000 et un second site. Trois façons de déployer :
+L'app tourne sur le Dokploy du serveur (`http://147.79.21.142:3000`), comme les autres projets : un projet `cs-bot` avec trois services « Application » construits depuis GitHub, et la base `cs_bot` sur le PostgreSQL partagé `postgres-central`.
 
-| Option | Ce qu'on touche | Risque |
-|---|---|---|
-| **A. Docker Compose derrière ton Nginx** (recommandée) | Un nouveau bloc Nginx pour un nouveau domaine | Aucun pour les autres sites |
-| B. Dokploy sur un autre VPS | Un VPS à louer (quelques euros par mois) | Aucun |
-| C. Dokploy sur ce serveur | Tous les sites passent derrière Traefik | Coupure possible de chaque site pendant la bascule |
+## Ce qui est en place
 
-L'option A suffit pour démarrer tout de suite. Le projet reste compatible Dokploy si tu passes à B plus tard.
+| Service Dokploy | Dockerfile | Commande | Rôle |
+|---|---|---|---|
+| `cs-bot-api` | `backend/Dockerfile` | `/bin/sh -c "alembic upgrade head && exec uvicorn …"` | API. Applique les migrations au démarrage |
+| `cs-bot-worker` | `backend/Dockerfile` | `python -m cs_bot_api.worker` | Relevés, alertes Discord. **Un seul réplica** |
+| `cs-bot-web` | `frontend/Dockerfile` | celle de l'image | Seul service public. Relaie `/api` vers `cs-bot-api` |
 
-## Option A : Docker Compose derrière Nginx
+- Base : `cs_bot` (UTF-8) sur `postgres-central`, joignable en interne à `postgres-central-awgqib:5432`.
+- Chaque service redéploie seul à chaque push sur `main` qui touche son dossier (`backend/**` ou `frontend/**`).
+- Variables : `cs-bot-api` et `cs-bot-worker` lisent `DATABASE_URL`, `JWT_SECRET`, `COOKIE_SECURE` et `APP_URL` dans les variables du projet (`${{project.…}}`). `cs-bot-web` a `API_INTERNAL_URL=http://csbot-csbotapi-u8t596:8000`.
 
-Remplace `skins.example.com` par ton domaine. Le DNS du domaine (enregistrement A) doit pointer vers le serveur.
+## Renseigner les secrets (à faire une fois)
 
-### 1. Installer et récupérer le code
+Projet `cs-bot` → **Project Environment** :
 
-```bash
-# Docker, s'il n'est pas déjà installé
-curl -fsSL https://get.docker.com | sh
+1. `DATABASE_URL` : remplacer `MOT_DE_PASSE_POSTGRES` par le mot de passe de `postgres-central` (page du service, bouton copier). S'il contient des caractères spéciaux (`@`, `:`, `/`, `#`…), les encoder pour une URL.
+2. `JWT_SECRET` : remplacer `A_GENERER` par une chaîne aléatoire d'au moins 32 caractères, par exemple le résultat de :
+   ```
+   python -c "import secrets; print(secrets.token_urlsafe(48))"
+   ```
+   L'API refuse de démarrer avec moins de 32 caractères.
+3. **Update**, puis **Deploy** sur `cs-bot-api`, puis `cs-bot-worker` et `cs-bot-web`.
 
-git clone https://github.com/Fvrenn/cs-bot.git
-cd cs-bot
-```
+## Passer sur un vrai domaine en HTTPS
 
-### 2. Créer les secrets
+Le site répond pour l'instant sur une adresse `sslip.io` en HTTP, sans chiffrement : à remplacer avant d'y mettre un vrai mot de passe.
 
-```bash
-cp .env.example .env
-chmod 600 .env
-python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # à lancer deux fois
-nano .env
-```
+1. Chez le registrar de `timothehege.fr`, créer un enregistrement A, par exemple `skins` → `147.79.21.142`.
+2. `cs-bot-web` → Domains → Add Domain : `skins.timothehege.fr`, port 3000, HTTPS activé, certificat Let's Encrypt. Supprimer le domaine `sslip.io`.
+3. Project Environment : `COOKIE_SECURE=true` et `APP_URL=https://skins.timothehege.fr`, puis redéployer `cs-bot-api` et `cs-bot-worker`.
 
-Dans `.env` :
+## Exploitation
 
-```
-POSTGRES_PASSWORD=<premier secret>
-JWT_SECRET=<second secret>
-COOKIE_SECURE=true
-APP_URL=https://skins.example.com
-WEB_PORT=3100
-```
+- **Logs** : onglet Logs de chaque service. Le worker y écrit chaque relevé et chaque message Discord raté.
+- **Mot de passe oublié** : `cs-bot-api` → Open Terminal → `python -m cs_bot_api.cli reset-password moi@example.com`.
+- **Sauvegardes** : `postgres-central` → Backups (la base `cs_bot` y est maintenant, avec les autres).
+- Ne jamais passer `cs-bot-worker` à plus d'un réplica : les relevés et les messages Discord seraient doublés.
 
-`.env` ne doit jamais être commité ni copié ailleurs. Si le port 3100 est pris (`ss -ltn | grep 3100`), choisis-en un autre.
+## Sans Dokploy
 
-### 3. Lancer
+`docker compose up` lance tout, base comprise (`docker-compose.yml`). Derrière un Nginx existant, `docker-compose.server.yml` publie le site sur `127.0.0.1:${WEB_PORT}` seulement :
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
-docker compose ps        # db, api, worker et web « healthy », migrate « exited (0) »
-curl -I http://127.0.0.1:3100/connexion   # HTTP 200
-```
-
-`-f docker-compose.yml` est important : sans lui, Docker charge `docker-compose.override.yml`, qui ouvre la base et l'API au monde.
-
-### 4. Brancher Nginx
-
-Crée `/etc/nginx/sites-available/cs-bot` :
-
-```nginx
-server {
-    listen 80;
-    server_name skins.example.com;
-
-    location / {
-        proxy_pass http://127.0.0.1:3100;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-```bash
-sudo ln -s /etc/nginx/sites-available/cs-bot /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx     # nginx -t vérifie avant de toucher aux autres sites
-sudo certbot --nginx -d skins.example.com        # HTTPS
-```
-
-Ouvre `https://skins.example.com`, crée ton compte, mets ton Steam ID, puis ton webhook Discord dans le profil.
-
-### 5. Sauvegardes
-
-Une sauvegarde par jour, gardée 14 jours :
-
-```bash
-sudo mkdir -p /var/backups/cs-bot
-sudo crontab -e
-```
-
-```cron
-30 4 * * * cd /chemin/vers/cs-bot && docker compose -f docker-compose.yml exec -T db pg_dump -U cs_bot -Fc cs_bot > /var/backups/cs-bot/cs_bot-$(date +\%F).dump && find /var/backups/cs-bot -name '*.dump' -mtime +14 -delete
-```
-
-Tester une restauration au moins une fois (dans une base à part, pour ne rien écraser) :
-
-```bash
-docker compose -f docker-compose.yml exec -T db createdb -U cs_bot restore_test
-docker compose -f docker-compose.yml exec -T db pg_restore -U cs_bot -d restore_test < /var/backups/cs-bot/<fichier>.dump
-docker compose -f docker-compose.yml exec -T db psql -U cs_bot -d restore_test -c "select count(*) from releves"
-docker compose -f docker-compose.yml exec -T db dropdb -U cs_bot restore_test
-```
-
-### Mettre à jour
-
-```bash
-cd cs-bot
-docker compose -f docker-compose.yml exec -T db pg_dump -U cs_bot -Fc cs_bot > /var/backups/cs-bot/avant-maj-$(date +%F).dump
-git pull
+cp .env.example .env    # POSTGRES_PASSWORD, JWT_SECRET, COOKIE_SECURE, APP_URL
 docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
 ```
 
-Les migrations passent toutes seules (service `migrate`). Pour revenir en arrière : `git checkout <commit précédent>`, puis restaurer la sauvegarde d'avant la mise à jour si le schéma a changé.
-
-### Dépannage
-
-```bash
-docker compose -f docker-compose.yml logs -f worker    # relevés, alertes, messages Discord
-docker compose -f docker-compose.yml logs -f api
-docker compose -f docker-compose.yml exec api python -m cs_bot_api.cli reset-password moi@example.com
-```
-
-La page « État » du site montre aussi le dernier relevé de chaque source.
-
-## Option B : Dokploy sur un autre VPS
-
-1. Installer Dokploy sur le VPS neuf (voir la doc Dokploy), créer un projet, puis un service **Docker Compose** relié au dépôt GitHub, fichier `docker-compose.yml`.
-2. Onglet Environment : `POSTGRES_PASSWORD`, `JWT_SECRET`, `COOKIE_SECURE=true`, `APP_URL`.
-3. Ajouter le service `web` au réseau externe `dokploy-network`, puis onglet Domains : domaine sur le service `web`, port 3000, HTTPS activé.
-4. Sauvegardes planifiées du volume `db-data` ou d'un `pg_dump`, vers un stockage externe.
-
-## Points de vigilance
-
-- **Un seul worker** à la fois, sinon les relevés et les messages Discord sont doublés. Ne lance pas le worker de ton PC sur la base du serveur.
-- La base n'est jamais publiée sur Internet : seul `web` l'est, et seulement sur 127.0.0.1 dans l'option A.
-- L'inscription est ouverte à quiconque connaît l'adresse du site.
+Puis un bloc Nginx `proxy_pass http://127.0.0.1:3100;` et `certbot --nginx -d <domaine>`.
