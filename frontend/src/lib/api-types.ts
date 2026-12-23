@@ -89,6 +89,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/discord": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Discord Webhook
+         * @description Enregistre le webhook après un message de test réussi. L'URL n'est jamais renvoyée.
+         */
+        put: operations["set_discord_webhook_me_discord_put"];
+        post?: never;
+        /** Remove Discord Webhook */
+        delete: operations["remove_discord_webhook_me_discord_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/discord/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Discord Webhook */
+        post: operations["test_discord_webhook_me_discord_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventory": {
         parameters: {
             query?: never;
@@ -157,6 +195,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/catalogue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Catalogue
+         * @description Recherche par mots : « redline field » trouve « AK-47 | Redline (Field-Tested) ».
+         */
+        get: operations["search_catalogue_catalogue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suivis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Suivis */
+        get: operations["list_suivis_suivis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/suivis/{skin_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Follow */
+        put: operations["follow_suivis__skin_id__put"];
+        post?: never;
+        /** Unfollow */
+        delete: operations["unfollow_suivis__skin_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alertes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Alertes */
+        get: operations["list_alertes_alertes_get"];
+        put?: never;
+        /** Create Alerte */
+        post: operations["create_alerte_alertes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alertes/{alerte_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Alerte */
+        delete: operations["delete_alerte_alertes__alerte_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alertes/{alerte_id}/rearmer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rearm Alerte */
+        post: operations["rearm_alerte_alertes__alerte_id__rearmer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboard": {
         parameters: {
             query?: never;
@@ -212,11 +357,60 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlerteIn */
+        AlerteIn: {
+            /** Skin Id */
+            skin_id: number;
+            sens: components["schemas"]["Sens"];
+            /** @default cours */
+            serie: components["schemas"]["SerieAlerte"];
+            /** Seuil Cents */
+            seuil_cents: number;
+        };
+        /** AlerteOut */
+        AlerteOut: {
+            /** Id */
+            id: number;
+            /** Skin Id */
+            skin_id: number;
+            /** Name */
+            name: string;
+            /** Icon Url */
+            icon_url: string | null;
+            sens: components["schemas"]["Sens"];
+            serie: components["schemas"]["SerieAlerte"];
+            /** Seuil Cents */
+            seuil_cents: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Declenchee At */
+            declenchee_at: string | null;
+            /** Prix Declenchement Cents */
+            prix_declenchement_cents: number | null;
+            /** Notifiee */
+            notifiee: boolean;
+            /** Prix Actuel Cents */
+            prix_actuel_cents: number | null;
+            /** Prix Actuel At */
+            prix_actuel_at: string | null;
+        };
         /**
          * Basis
          * @enum {string}
          */
         Basis: "cours" | "annonce";
+        /** CatalogueItem */
+        CatalogueItem: {
+            /** Skin Id */
+            skin_id: number;
+            /** Name */
+            name: string;
+            /** Icon Url */
+            icon_url: string | null;
+        };
         /** Credentials */
         Credentials: {
             /**
@@ -258,6 +452,13 @@ export interface components {
             gainers: components["schemas"]["Mover"][];
             /** Losers */
             losers: components["schemas"]["Mover"][];
+            /** Alertes Declenchees */
+            alertes_declenchees: components["schemas"]["AlerteOut"][];
+        };
+        /** DiscordIn */
+        DiscordIn: {
+            /** Url */
+            url: string;
         };
         /** Estimate */
         Estimate: {
@@ -338,6 +539,8 @@ export interface components {
             steam_id: string | null;
             /** Inventory Synced At */
             inventory_synced_at: string | null;
+            /** Discord Configured */
+            discord_configured: boolean;
         };
         /** Mover */
         Mover: {
@@ -352,6 +555,18 @@ export interface components {
             /** Variation 7D */
             variation_7d: number;
         };
+        /**
+         * Sens
+         * @description Le sens dans lequel le prix doit franchir le seuil d'une alerte.
+         * @enum {string}
+         */
+        Sens: "au_dessus" | "en_dessous";
+        /**
+         * SerieAlerte
+         * @description La série de prix qu'une alerte compare à son seuil, toujours la même.
+         * @enum {string}
+         */
+        SerieAlerte: "cours" | "annonce_skinport";
         /** SkinDetail */
         SkinDetail: {
             /** Unit Value Cents */
@@ -367,6 +582,8 @@ export interface components {
             name: string;
             /** Icon Url */
             icon_url: string | null;
+            /** Suivi */
+            suivi: boolean;
             stats: components["schemas"]["SkinStats"];
             curves: components["schemas"]["Curves"];
             /** Exemplaires */
@@ -444,7 +661,29 @@ export interface components {
             steam_id: string | null;
             /** Inventory Synced At */
             inventory_synced_at: string | null;
+            /** Discord Configured */
+            discord_configured: boolean;
             sync: components["schemas"]["SyncOut"];
+        };
+        /** SuiviOut */
+        SuiviOut: {
+            /** Unit Value Cents */
+            unit_value_cents: number | null;
+            basis: components["schemas"]["Basis"] | null;
+            /** As Of */
+            as_of: string | null;
+            /** Stale */
+            stale: boolean;
+            /** Skin Id */
+            skin_id: number;
+            /** Name */
+            name: string;
+            /** Icon Url */
+            icon_url: string | null;
+            /** Variation 7D */
+            variation_7d: number | null;
+            /** Owned */
+            owned: boolean;
         };
         /** SyncOut */
         SyncOut: {
@@ -614,6 +853,77 @@ export interface operations {
             };
         };
     };
+    set_discord_webhook_me_discord_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_discord_webhook_me_discord_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    test_discord_webhook_me_discord_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     inventory_inventory_get: {
         parameters: {
             query?: never;
@@ -709,6 +1019,228 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkinDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_catalogue_catalogue_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogueItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_suivis_suivis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuiviOut"][];
+                };
+            };
+        };
+    };
+    follow_suivis__skin_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                skin_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unfollow_suivis__skin_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                skin_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_alertes_alertes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlerteOut"][];
+                };
+            };
+        };
+    };
+    create_alerte_alertes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlerteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlerteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_alerte_alertes__alerte_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alerte_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rearm_alerte_alertes__alerte_id__rearmer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alerte_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlerteOut"];
                 };
             };
             /** @description Validation Error */

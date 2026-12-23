@@ -3,11 +3,12 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter
 from sqlalchemy import case, func, select
 
+from cs_bot_api.api.alertes import alertes_out, load_alertes
 from cs_bot_api.api.holdings import VARIATION_LOOKBACK
 from cs_bot_api.api.schemas import Dashboard, Mover, SnapshotOut, SourceStatus, Status
 from cs_bot_api.auth import AppSettings, CurrentUser, DbSession
 from cs_bot_api.collector import tracked_skins
-from cs_bot_api.models import CollectionRun, PortfolioSnapshot, Releve, Source
+from cs_bot_api.models import Alerte, CollectionRun, PortfolioSnapshot, Releve, Source
 from cs_bot_api.portfolio import load_holdings, totals
 from cs_bot_api.prices import COURS, series_since
 from cs_bot_api.valuation import variation
@@ -53,6 +54,9 @@ async def dashboard(user: CurrentUser, session: DbSession, settings: AppSettings
         ],
         gainers=[m for m in movers if m.variation_7d > 0][:MOVERS],
         losers=[m for m in reversed(movers) if m.variation_7d < 0][:MOVERS],
+        alertes_declenchees=await alertes_out(
+            session, await load_alertes(session, user.id, Alerte.declenchee_at.is_not(None))
+        ),
     )
 
 

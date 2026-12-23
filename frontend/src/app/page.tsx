@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
+import { AlertList } from "@/components/alerts";
 import { PriceChart } from "@/components/price-chart";
 import { Card, ErrorBox, Loading, SkinIcon, Stat } from "@/components/ui";
 import { api, type Schemas, unwrap } from "@/lib/api";
@@ -21,6 +22,16 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <Card title="Alertes déclenchées">
+        {data.alertes_declenchees.length === 0 ? (
+          <p className="text-sm text-muted">
+            Rien à décider pour l&apos;instant.{" "}
+            <Link href="/alertes" className="text-accent hover:underline">Voir mes alertes</Link>
+          </p>
+        ) : (
+          <AlertList alertes={data.alertes_declenchees} showSkin />
+        )}
+      </Card>
       <Card className="grid grid-cols-2 gap-4">
         <Stat label="Valeur de l'inventaire" value={formatEuros(data.total_value_cents)} />
         <Stat

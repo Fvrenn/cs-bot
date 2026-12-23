@@ -2,6 +2,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, EmailStr, Field
 
+from cs_bot_api.models import Sens, SerieAlerte
 from cs_bot_api.valuation import Basis
 
 
@@ -15,10 +16,15 @@ class Me(BaseModel):
     email: str
     steam_id: str | None
     inventory_synced_at: datetime | None
+    discord_configured: bool
 
 
 class SteamIdIn(BaseModel):
     steam: str = Field(max_length=200)
+
+
+class DiscordIn(BaseModel):
+    url: str = Field(max_length=300)
 
 
 class SyncOut(BaseModel):
@@ -95,6 +101,7 @@ class SkinDetail(ValueOut):
     skin_id: int
     name: str
     icon_url: str | None
+    suivi: bool
     stats: SkinStats
     curves: Curves
     exemplaires: list[ExemplaireOut]
@@ -115,12 +122,50 @@ class Mover(BaseModel):
     variation_7d: float
 
 
+class CatalogueItem(BaseModel):
+    skin_id: int
+    name: str
+    icon_url: str | None
+
+
+class SuiviOut(ValueOut):
+    skin_id: int
+    name: str
+    icon_url: str | None
+    variation_7d: float | None
+    owned: bool
+
+
+class AlerteIn(BaseModel):
+    skin_id: int
+    sens: Sens
+    serie: SerieAlerte = SerieAlerte.COURS
+    seuil_cents: int = Field(ge=1, le=100_000_000)
+
+
+class AlerteOut(BaseModel):
+    id: int
+    skin_id: int
+    name: str
+    icon_url: str | None
+    sens: Sens
+    serie: SerieAlerte
+    seuil_cents: int
+    created_at: datetime
+    declenchee_at: datetime | None
+    prix_declenchement_cents: int | None
+    notifiee: bool
+    prix_actuel_cents: int | None
+    prix_actuel_at: datetime | None
+
+
 class Dashboard(BaseModel):
     total_value_cents: int
     net_gain_cents: int | None
     history: list[SnapshotOut]
     gainers: list[Mover]
     losers: list[Mover]
+    alertes_declenchees: list[AlerteOut]
 
 
 class SourceStatus(BaseModel):

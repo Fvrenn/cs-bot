@@ -1,0 +1,7 @@
+# Serveur avec un Nginx déjà en place (docs/DEPLOY.md, option A).
+# Publie `web` sur 127.0.0.1 seulement : Nginx le joint, Internet non.
+#   docker compose -f docker-compose.yml -f docker-compose.server.yml up -d --build
+services:
+  web:
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3100}:3000"

@@ -2,7 +2,8 @@ from datetime import UTC, datetime, time, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import exists, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from cs_bot_api.api.schemas import (
     CurvePoint,
@@ -13,7 +14,7 @@ from cs_bot_api.api.schemas import (
     SkinStats,
 )
 from cs_bot_api.auth import AppSettings, CurrentUser, DbSession
-from cs_bot_api.models import Exemplaire, Skin
+from cs_bot_api.models import Alerte, Exemplaire, Skin, Suivi
 from cs_bot_api.prices import (
     ANNONCES_MARKET_CSGO,
     ANNONCES_SKINPORT,
@@ -50,6 +51,21 @@ def curve(points: list[Point]) -> list[CurvePoint]:
     return [CurvePoint(t=t, v=v) for t, v in series]
 
 
+async def is_followed(session: AsyncSession, user_id: int, skin_id: int) -> bool:
+    query = select(Suivi.skin_id).where(Suivi.user_id == user_id, Suivi.skin_id == skin_id)
+    return bool(await session.scalar(select(exists(query))))
+
+
+async def can_see_skin(session: AsyncSession, user_id: int, skin_id: int) -> bool:
+    """Un utilisateur ne voit que les skins qu'il possède, a possédés, suit ou vise d'une alerte."""
+    queries = [
+        select(Exemplaire.id).where(Exemplaire.user_id == user_id, Exemplaire.skin_id == skin_id),
+        select(Suivi.skin_id).where(Suivi.user_id == user_id, Suivi.skin_id == skin_id),
+        select(Alerte.id).where(Alerte.user_id == user_id, Alerte.skin_id == skin_id),
+    ]
+    return bool(await session.scalar(select(or_(*(exists(q) for q in queries)))))
+
+
 @router.get("/skins/{skin_id}")
 async def skin_detail(
     skin_id: int,
@@ -58,7 +74,9 @@ async def skin_detail(
     settings: AppSettings,
     period: Period = "30d",
 ) -> SkinDetail:
-    # Un utilisateur ne voit que les skins qu'il possède ou a possédés.
+    skin = await session.get(Skin, skin_id)
+    if skin is None or not await can_see_skin(session, user.id, skin_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "skin_introuvable")
     mine = (
         await session.scalars(
             select(Exemplaire)
@@ -66,9 +84,6 @@ async def skin_detail(
             .order_by(Exemplaire.id)
         )
     ).all()
-    skin = await session.get(Skin, skin_id)
-    if not mine or skin is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "skin_introuvable")
 
     now = datetime.now(UTC)
     since = now - timedelta(days=PERIOD_DAYS[period]) if period in PERIOD_DAYS else None
@@ -103,6 +118,7 @@ async def skin_detail(
         skin_id=skin.id,
         name=skin.market_hash_name,
         icon_url=skin.icon_url,
+        suivi=await is_followed(session, user.id, skin_id),
         unit_value_cents=valuation.price_cents if valuation else None,
         basis=valuation.basis if valuation else None,
         as_of=valuation.as_of if valuation else None,

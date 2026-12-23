@@ -8,10 +8,10 @@ import respx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cs_bot_api.collector import collect, has_new_exemplaires
+from cs_bot_api.collector import collect, has_new_tracked_skins, tracked_skins
 from cs_bot_api.config import get_settings
 from cs_bot_api.inventory import sync_inventory
-from cs_bot_api.models import PortfolioSnapshot, Releve, User
+from cs_bot_api.models import PortfolioSnapshot, Releve, Skin, Suivi, User
 from cs_bot_api.portfolio import snapshot_portfolio
 from cs_bot_api.sources.market_csgo import MarketCsgo
 from cs_bot_api.sources.skinport import Skinport
@@ -70,6 +70,19 @@ async def test_only_owned_skins_are_recorded(session: AsyncSession) -> None:
     assert all(r.observed_at == NOW and r.currency == "EUR" for r in releves)
 
 
+async def test_skinport_names_fill_the_catalogue(session: AsyncSession) -> None:
+    with respx.mock as mock:
+        mock_sources(mock)
+        async with httpx.AsyncClient() as client:
+            await collect(session, Skinport(), client, NOW)
+            await collect(session, MarketCsgo(), client, NOW)
+
+    names = set(await session.scalars(select(Skin.market_hash_name)))
+    skinport_names = {e["market_hash_name"] for e in fixture("skinport_items.json")}
+    assert names == skinport_names  # Market.CSGO n'ajoute rien au catalogue
+    assert await tracked_skins(session) == {}  # le catalogue seul n'est pas relevé
+
+
 async def test_a_failing_source_does_not_block_the_others(session: AsyncSession) -> None:
     await owner(session, [REDLINE])
     with respx.mock as mock:
@@ -97,19 +110,34 @@ async def test_sold_skins_stop_being_tracked(session: AsyncSession) -> None:
 async def test_exemplaires_imported_after_the_last_run_need_a_catch_up(
     session: AsyncSession,
 ) -> None:
-    assert not await has_new_exemplaires(session)
+    assert not await has_new_tracked_skins(session)
     user = await owner(session, [REDLINE])
-    assert await has_new_exemplaires(session)
+    assert await has_new_tracked_skins(session)
 
     with respx.mock as mock:
         mock_sources(mock)
         async with httpx.AsyncClient() as client:
             await collect(session, Skinport(), client, NOW + timedelta(minutes=1))
-    assert not await has_new_exemplaires(session)
+    assert not await has_new_tracked_skins(session)
 
     later = [InventoryItem(asset_id="99", market_hash_name=REDLINE, icon_url="")]
     await sync_inventory(session, user, later, NOW + timedelta(minutes=30))
-    assert await has_new_exemplaires(session)
+    assert await has_new_tracked_skins(session)
+
+
+async def test_a_new_follow_needs_a_catch_up(session: AsyncSession) -> None:
+    user = await owner(session, [REDLINE])
+    with respx.mock as mock:
+        mock_sources(mock)
+        async with httpx.AsyncClient() as client:
+            await collect(session, Skinport(), client, NOW)
+    assert not await has_new_tracked_skins(session)
+
+    slate = await session.scalar(select(Skin.id).where(Skin.market_hash_name != REDLINE).limit(1))
+    assert slate is not None
+    session.add(Suivi(user_id=user.id, skin_id=slate))  # créé maintenant, après NOW
+    await session.commit()
+    assert await has_new_tracked_skins(session)
 
 
 async def test_daily_snapshot_is_overwritten_by_later_runs(session: AsyncSession) -> None:

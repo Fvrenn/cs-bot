@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { AlertForm, AlertList } from "@/components/alerts";
+import { FollowButton } from "@/components/follow-button";
 import { type ChartSeries, PriceChart } from "@/components/price-chart";
 import { PurchaseForm } from "@/components/purchase-form";
 import { Card, ErrorBox, Loading, PriceFreshness, SkinIcon, Stat } from "@/components/ui";
@@ -31,6 +33,7 @@ export function SkinView({ skinId }: { skinId: number }) {
       ),
     placeholderData: (previous) => previous,
   });
+  const alertes = useQuery({ queryKey: ["alertes"], queryFn: async () => unwrap(await api.GET("/alertes")) });
 
   if (skin.isPending) return <Loading />;
   if (skin.isError) return <ErrorBox error={skin.error} />;
@@ -54,13 +57,14 @@ export function SkinView({ skinId }: { skinId: number }) {
     <div className="space-y-6">
       <div className="flex items-center gap-4">
         <SkinIcon url={data.icon_url} name={data.name} size={72} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="truncate text-2xl font-semibold">{data.name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="tabular text-lg font-medium">{formatEuros(data.unit_value_cents)}</span>
             <PriceFreshness value={data} />
           </div>
         </div>
+        <FollowButton skinId={data.skin_id} followed={data.suivi} />
       </div>
 
       <Card className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -104,17 +108,26 @@ export function SkinView({ skinId }: { skinId: number }) {
         </p>
       </Card>
 
-      <Card title="Mes exemplaires">
-        {data.exemplaires.length === 0 ? (
-          <p className="text-sm text-muted">Plus aucun exemplaire dans ton inventaire.</p>
-        ) : (
+      <Card title="Alertes">
+        <div className="space-y-3">
+          {alertes.isError ? (
+            <ErrorBox error={alertes.error} />
+          ) : (
+            alertes.data && <AlertList alertes={alertes.data.filter((a) => a.skin_id === data.skin_id)} />
+          )}
+          <AlertForm skinId={data.skin_id} />
+        </div>
+      </Card>
+
+      {data.exemplaires.length > 0 && (
+        <Card title="Mes exemplaires">
           <div className="space-y-2">
             {data.exemplaires.map((exemplaire, index) => (
               <PurchaseForm key={exemplaire.id} exemplaire={exemplaire} index={index + 1} />
             ))}
           </div>
-        )}
-      </Card>
+        </Card>
+      )}
     </div>
   );
 }

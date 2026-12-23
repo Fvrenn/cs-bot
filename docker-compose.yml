@@ -9,6 +9,7 @@ x-backend: &backend
     DATABASE_URL: postgresql+asyncpg://cs_bot:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}@db:5432/cs_bot
     JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant}
     COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    APP_URL: ${APP_URL:-}
   restart: unless-stopped
 
 services:

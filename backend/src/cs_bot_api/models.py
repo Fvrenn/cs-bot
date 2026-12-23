@@ -34,6 +34,20 @@ class FenetreVentes(StrEnum):
     J30 = "30d"
 
 
+class Sens(StrEnum):
+    """Le sens dans lequel le prix doit franchir le seuil d'une alerte."""
+
+    AU_DESSUS = "au_dessus"
+    EN_DESSOUS = "en_dessous"
+
+
+class SerieAlerte(StrEnum):
+    """La série de prix qu'une alerte compare à son seuil, toujours la même."""
+
+    COURS = "cours"
+    ANNONCE_SKINPORT = "annonce_skinport"
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -46,6 +60,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(100))
     steam_id: Mapped[str | None] = mapped_column(String(20))
     inventory_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Secret : permet d'écrire dans le salon. Jamais renvoyé par l'API ni écrit dans les logs.
+    discord_webhook_url: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     exemplaires: Mapped[list["Exemplaire"]] = relationship(back_populates="user")
@@ -75,6 +91,40 @@ class Exemplaire(Base):
     removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     user: Mapped[User] = relationship(back_populates="exemplaires")
+    skin: Mapped[Skin] = relationship()
+
+
+class Suivi(Base):
+    """Un skin qu'un utilisateur surveille sans forcément le posséder."""
+
+    __tablename__ = "suivis"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"), primary_key=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    skin: Mapped[Skin] = relationship()
+
+
+class Alerte(Base):
+    __tablename__ = "alertes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"), index=True)
+    sens: Mapped[str] = mapped_column(String(16))
+    serie: Mapped[str] = mapped_column(String(32))
+    seuil_cents: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Renseignés au déclenchement, remis à nul au réarmement.
+    declenchee_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    prix_declenchement_cents: Mapped[int | None] = mapped_column(Integer)
+    # Nul tant que le message Discord du déclenchement n'est pas parti.
+    notifiee_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    user: Mapped[User] = relationship()
     skin: Mapped[Skin] = relationship()
 
 

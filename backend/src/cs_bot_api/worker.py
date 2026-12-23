@@ -1,9 +1,9 @@
 """Worker de relevés. Doit tourner en UN SEUL exemplaire, sinon les relevés sont doublés.
 
-- toutes les heures : relève chaque source, puis met à jour la valeur du jour
-  de chaque utilisateur ;
-- toutes les 5 min : relevé de rattrapage si un inventaire a été importé depuis
-  le dernier relevé, pour ne pas attendre l'heure suivante ;
+- toutes les heures : relève chaque source, met à jour la valeur du jour de chaque
+  utilisateur, puis contrôle les alertes et envoie les messages Discord ;
+- toutes les 5 min : relevé de rattrapage si un inventaire, un suivi ou une alerte
+  est apparu depuis le dernier relevé, pour ne pas attendre l'heure suivante ;
 - toutes les 6 h : réimporte l'inventaire Steam de chaque utilisateur.
 """
 
@@ -18,7 +18,8 @@ import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import func, select
 
-from cs_bot_api.collector import collect, has_new_exemplaires
+from cs_bot_api.alerting import check_alerts
+from cs_bot_api.collector import collect, has_new_tracked_skins
 from cs_bot_api.config import get_settings
 from cs_bot_api.db import get_sessionmaker
 from cs_bot_api.inventory import sync_inventory
@@ -56,13 +57,14 @@ async def collect_all(client: httpx.AsyncClient) -> None:
         user_ids = (await session.scalars(select(User.id))).all()
         for user_id in user_ids:
             await snapshot_portfolio(session, user_id, now, settings)
+        await check_alerts(session, client, now, settings.app_url)
 
 
 async def catch_up(client: httpx.AsyncClient) -> None:
     async with get_sessionmaker()() as session:
-        if not await has_new_exemplaires(session):
+        if not await has_new_tracked_skins(session):
             return
-    log.info("Nouveaux exemplaires depuis le dernier relevé : relevé de rattrapage")
+    log.info("Nouveaux skins à relever depuis le dernier relevé : relevé de rattrapage")
     await collect_all(client)
 
 

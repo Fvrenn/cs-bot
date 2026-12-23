@@ -10,4 +10,7 @@ from pathlib import Path
 from cs_bot_api.main import app
 
 if __name__ == "__main__":
-    Path(sys.argv[1]).write_text(json.dumps(app.openapi(), indent=1) + "\n", encoding="utf-8")
+    # Fins de ligne LF même sous Windows : la CI compare ce fichier octet par octet.
+    Path(sys.argv[1]).write_text(
+        json.dumps(app.openapi(), indent=1) + "\n", encoding="utf-8", newline="\n"
+    )

@@ -19,6 +19,13 @@ Le montant en euros que l'utilisateur a payé pour un exemplaire, avec sa date d
 La ligne droite tracée entre le prix d'achat d'un exemplaire et le premier point réel du cours. C'est une aide visuelle, pas une donnée relevée.
 _Avoid_: historique, cours estimé
 
+**Catalogue**:
+Tous les skins connus du marché, qu'un utilisateur les possède ou non.
+
+**Suivi**:
+Un skin qu'un utilisateur surveille sans le posséder. L'ensemble de ses suivis forme sa liste de suivi.
+_Avoid_: watchlist, favori
+
 ## Prix
 
 **Annonce**:
@@ -52,6 +59,16 @@ _Avoid_: courbe, tendance, prix du marché
 **Signal**:
 Une recommandation d'achat, de vente ou d'attente pour un skin, calculée sur une seule source et un seul type de prix, et expliquée en une phrase.
 _Avoid_: conseil, alerte
+
+**Alerte**:
+Une règle posée par un utilisateur sur un skin : prévenir quand un prix passe au-dessus ou en dessous d'un seuil. Elle compare toujours la même série de prix. Elle prévient une fois, puis attend que le prix revienne de l'autre côté du seuil avant de pouvoir prévenir à nouveau.
+_Avoid_: signal, notification
+
+**Seuil**:
+Le prix en euros qui déclenche une alerte quand il est franchi dans le sens choisi.
+
+**Déclenchement**:
+Le moment où le prix d'une alerte franchit son seuil. L'alerte reste déclenchée jusqu'à son réarmement.
 
 **Horizon**:
 La fenêtre de temps sur laquelle un signal est calculé : court terme (7 jours) ou tendance (30 à 90 jours). Indépendant de la période affichée sur le graphique.

@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     # Frais de vente CSFloat en points de base (200 = 2 %). [à vérifier]
     csfloat_sell_fee_bps: int = 200
 
+    # Adresse publique du site, pour les liens des messages Discord. Facultative.
+    app_url: str | None = None
+
     login_max_failures: int = 5
     login_lockout_minutes: int = 15
 

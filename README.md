@@ -1,12 +1,13 @@
 # CS2 Skin Tracker
 
-Suit la valeur d'un inventaire CS2 au cours du marché. Chacun crée un compte, renseigne son Steam ID, et voit ses skins valorisés, avec une page par skin, un dashboard et une page d'état de la collecte.
+Suit la valeur d'un inventaire CS2 au cours du marché. Chacun crée un compte, renseigne son Steam ID, et voit ses skins valorisés, avec une page par skin, un dashboard et une page d'état de la collecte. On peut aussi suivre des skins qu'on ne possède pas, et poser des alertes à seuil envoyées sur Discord par webhook.
 
 - **Cours** : médiane des ventes Skinport sur 7 jours glissants, relevée toutes les heures (voir `docs/adr/0001`).
 - **Sources** : Skinport (ventes et annonces) et Market.CSGO (annonces), un appel catalogue par heure, sans clé.
 - **Plus-value nette** : valeur × (1 − 2 % de frais de vente CSFloat) − prix d'achat saisi à la main.
+- **Alertes** : « préviens-moi quand le cours passe au-dessus (ou en dessous) de X € ». Contrôlées après chaque relevé, un message Discord par déclenchement (`docs/adr/0003`).
 
-Vocabulaire : `GLOSSARY.md`. Spec de la V1 : `.scratch/v1/spec.md`.
+Vocabulaire : `GLOSSARY.md`. Specs : `.scratch/v1/spec.md`, `.scratch/v2/spec.md`. Déploiement : `docs/DEPLOY.md`.
 
 ## Architecture
 
@@ -14,7 +15,7 @@ Vocabulaire : `GLOSSARY.md`. Spec de la V1 : `.scratch/v1/spec.md`.
 |---|---|
 | `web` | Next.js. Seul service public. Relaie `/api/*` vers `api` (fichier `frontend/src/proxy.ts`) |
 | `api` | FastAPI : comptes, inventaire, page skin, dashboard, état |
-| `worker` | Relevés horaires et réimport des inventaires toutes les 6 h. **Un seul exemplaire** |
+| `worker` | Relevés horaires (et de rattrapage), alertes Discord, réimport des inventaires toutes les 6 h. **Un seul exemplaire** |
 | `db` | PostgreSQL |
 
 ## Lancer en local sans Docker
@@ -37,6 +38,16 @@ npm install
 npm run dev                                        # terminal 3 → http://localhost:3000
 ```
 
+Sous Windows (PowerShell), une fois les dépendances installées, un terminal par service :
+
+```powershell
+cd C:\chemin\vers\cs-bot\backend; uv run uvicorn cs_bot_api.main:app --port 8000
+cd C:\chemin\vers\cs-bot\backend; uv run python -m cs_bot_api.worker
+cd C:\chemin\vers\cs-bot\frontend; npm run dev
+```
+
+PowerShell 5 ne connaît pas `&&` : sépare les commandes par `;` ou par des lignes.
+
 ## Lancer avec Docker
 
 ```bash
@@ -45,6 +56,8 @@ docker compose up --build
 ```
 
 `docker-compose.override.yml` ouvre les ports en local : web sur 3000, api sur 8000, PostgreSQL sur **5433**. En production, aucun port n'est publié : le domaine se branche sur `web`.
+
+Sur un serveur, suivre `docs/DEPLOY.md`.
 
 ### Collecter dès maintenant sur le serveur
 

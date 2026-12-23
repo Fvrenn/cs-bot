@@ -6,7 +6,8 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cs_bot_api.api.schemas import Credentials, Me, SteamIdIn, SyncOut
+from cs_bot_api import discord
+from cs_bot_api.api.schemas import Credentials, DiscordIn, Me, SteamIdIn, SyncOut
 from cs_bot_api.auth import (
     COOKIE_NAME,
     AppSettings,
@@ -41,6 +42,7 @@ def to_me(user: User) -> Me:
         email=user.email,
         steam_id=user.steam_id,
         inventory_synced_at=user.inventory_synced_at,
+        discord_configured=user.discord_webhook_url is not None,
     )
 
 
@@ -141,6 +143,44 @@ async def set_steam_id(
     await session.commit()
     result = await sync_or_raise(session, user, client)
     return SteamSyncOut(**to_me(user).model_dump(), sync=SyncOut(**result.__dict__))
+
+
+async def send_test_or_raise(client: httpx.AsyncClient, url: str) -> None:
+    try:
+        await discord.send(client, url, discord.TEST_MESSAGE)
+    except discord.InvalidWebhook as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "webhook_invalide") from exc
+    except discord.DiscordUnavailable as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "discord_indisponible") from exc
+
+
+@router.put("/me/discord")
+async def set_discord_webhook(
+    body: DiscordIn, request: Request, user: CurrentUser, session: DbSession
+) -> Me:
+    """Enregistre le webhook après un message de test réussi. L'URL n'est jamais renvoyée."""
+    try:
+        url = discord.validate_webhook(body.url)
+    except discord.InvalidWebhook as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "webhook_invalide") from exc
+    await send_test_or_raise(request.app.state.http, url)
+    user.discord_webhook_url = url
+    await session.commit()
+    return to_me(user)
+
+
+@router.delete("/me/discord")
+async def remove_discord_webhook(user: CurrentUser, session: DbSession) -> Me:
+    user.discord_webhook_url = None
+    await session.commit()
+    return to_me(user)
+
+
+@router.post("/me/discord/test", status_code=status.HTTP_204_NO_CONTENT)
+async def test_discord_webhook(request: Request, user: CurrentUser) -> None:
+    if user.discord_webhook_url is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "webhook_manquant")
+    await send_test_or_raise(request.app.state.http, user.discord_webhook_url)
 
 
 async def sync_or_raise(session: AsyncSession, user: User, client: httpx.AsyncClient) -> SyncResult:

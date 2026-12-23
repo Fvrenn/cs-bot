@@ -148,6 +148,72 @@
     }
    }
   },
+  "/me/discord": {
+   "put": {
+    "summary": "Set Discord Webhook",
+    "description": "Enregistre le webhook apr\u00e8s un message de test r\u00e9ussi. L'URL n'est jamais renvoy\u00e9e.",
+    "operationId": "set_discord_webhook_me_discord_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DiscordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Remove Discord Webhook",
+    "operationId": "remove_discord_webhook_me_discord_delete",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/discord/test": {
+   "post": {
+    "summary": "Test Discord Webhook",
+    "operationId": "test_discord_webhook_me_discord_test_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
   "/inventory": {
    "get": {
     "summary": "Inventory",
@@ -288,6 +354,265 @@
     }
    }
   },
+  "/catalogue": {
+   "get": {
+    "summary": "Search Catalogue",
+    "description": "Recherche par mots : \u00ab redline field \u00bb trouve \u00ab AK-47 | Redline (Field-Tested) \u00bb.",
+    "operationId": "search_catalogue_catalogue_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 2,
+       "maxLength": 100,
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CatalogueItem"
+         },
+         "title": "Response Search Catalogue Catalogue Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/suivis": {
+   "get": {
+    "summary": "List Suivis",
+    "operationId": "list_suivis_suivis_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SuiviOut"
+         },
+         "type": "array",
+         "title": "Response List Suivis Suivis Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/suivis/{skin_id}": {
+   "put": {
+    "summary": "Follow",
+    "operationId": "follow_suivis__skin_id__put",
+    "parameters": [
+     {
+      "name": "skin_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Skin Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Unfollow",
+    "operationId": "unfollow_suivis__skin_id__delete",
+    "parameters": [
+     {
+      "name": "skin_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Skin Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/alertes": {
+   "get": {
+    "summary": "List Alertes",
+    "operationId": "list_alertes_alertes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AlerteOut"
+         },
+         "type": "array",
+         "title": "Response List Alertes Alertes Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Create Alerte",
+    "operationId": "create_alerte_alertes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AlerteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlerteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/alertes/{alerte_id}": {
+   "delete": {
+    "summary": "Delete Alerte",
+    "operationId": "delete_alerte_alertes__alerte_id__delete",
+    "parameters": [
+     {
+      "name": "alerte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Alerte Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/alertes/{alerte_id}/rearmer": {
+   "post": {
+    "summary": "Rearm Alerte",
+    "operationId": "rearm_alerte_alertes__alerte_id__rearmer_post",
+    "parameters": [
+     {
+      "name": "alerte_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Alerte Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlerteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/dashboard": {
    "get": {
     "summary": "Dashboard",
@@ -349,6 +674,143 @@
  },
  "components": {
   "schemas": {
+   "AlerteIn": {
+    "properties": {
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "sens": {
+      "$ref": "#/components/schemas/Sens"
+     },
+     "serie": {
+      "$ref": "#/components/schemas/SerieAlerte",
+      "default": "cours"
+     },
+     "seuil_cents": {
+      "type": "integer",
+      "maximum": 100000000.0,
+      "minimum": 1.0,
+      "title": "Seuil Cents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skin_id",
+     "sens",
+     "seuil_cents"
+    ],
+    "title": "AlerteIn"
+   },
+   "AlerteOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     },
+     "sens": {
+      "$ref": "#/components/schemas/Sens"
+     },
+     "serie": {
+      "$ref": "#/components/schemas/SerieAlerte"
+     },
+     "seuil_cents": {
+      "type": "integer",
+      "title": "Seuil Cents"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "declenchee_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Declenchee At"
+     },
+     "prix_declenchement_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prix Declenchement Cents"
+     },
+     "notifiee": {
+      "type": "boolean",
+      "title": "Notifiee"
+     },
+     "prix_actuel_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prix Actuel Cents"
+     },
+     "prix_actuel_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prix Actuel At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "skin_id",
+     "name",
+     "icon_url",
+     "sens",
+     "serie",
+     "seuil_cents",
+     "created_at",
+     "declenchee_at",
+     "prix_declenchement_cents",
+     "notifiee",
+     "prix_actuel_cents",
+     "prix_actuel_at"
+    ],
+    "title": "AlerteOut"
+   },
    "Basis": {
     "type": "string",
     "enum": [
@@ -356,6 +818,36 @@
      "annonce"
     ],
     "title": "Basis"
+   },
+   "CatalogueItem": {
+    "properties": {
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skin_id",
+     "name",
+     "icon_url"
+    ],
+    "title": "CatalogueItem"
    },
    "Credentials": {
     "properties": {
@@ -473,6 +965,13 @@
       },
       "type": "array",
       "title": "Losers"
+     },
+     "alertes_declenchees": {
+      "items": {
+       "$ref": "#/components/schemas/AlerteOut"
+      },
+      "type": "array",
+      "title": "Alertes Declenchees"
      }
     },
     "type": "object",
@@ -481,9 +980,24 @@
      "net_gain_cents",
      "history",
      "gainers",
-     "losers"
+     "losers",
+     "alertes_declenchees"
     ],
     "title": "Dashboard"
+   },
+   "DiscordIn": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "DiscordIn"
    },
    "Estimate": {
     "properties": {
@@ -796,6 +1310,10 @@
        }
       ],
       "title": "Inventory Synced At"
+     },
+     "discord_configured": {
+      "type": "boolean",
+      "title": "Discord Configured"
      }
     },
     "type": "object",
@@ -803,7 +1321,8 @@
      "id",
      "email",
      "steam_id",
-     "inventory_synced_at"
+     "inventory_synced_at",
+     "discord_configured"
     ],
     "title": "Me"
    },
@@ -846,6 +1365,24 @@
      "variation_7d"
     ],
     "title": "Mover"
+   },
+   "Sens": {
+    "type": "string",
+    "enum": [
+     "au_dessus",
+     "en_dessous"
+    ],
+    "title": "Sens",
+    "description": "Le sens dans lequel le prix doit franchir le seuil d'une alerte."
+   },
+   "SerieAlerte": {
+    "type": "string",
+    "enum": [
+     "cours",
+     "annonce_skinport"
+    ],
+    "title": "SerieAlerte",
+    "description": "La s\u00e9rie de prix qu'une alerte compare \u00e0 son seuil, toujours la m\u00eame."
    },
    "SkinDetail": {
     "properties": {
@@ -905,6 +1442,10 @@
       ],
       "title": "Icon Url"
      },
+     "suivi": {
+      "type": "boolean",
+      "title": "Suivi"
+     },
      "stats": {
       "$ref": "#/components/schemas/SkinStats"
      },
@@ -935,6 +1476,7 @@
      "skin_id",
      "name",
      "icon_url",
+     "suivi",
      "stats",
      "curves",
      "exemplaires",
@@ -1213,6 +1755,10 @@
       ],
       "title": "Inventory Synced At"
      },
+     "discord_configured": {
+      "type": "boolean",
+      "title": "Discord Configured"
+     },
      "sync": {
       "$ref": "#/components/schemas/SyncOut"
      }
@@ -1223,9 +1769,98 @@
      "email",
      "steam_id",
      "inventory_synced_at",
+     "discord_configured",
      "sync"
     ],
     "title": "SteamSyncOut"
+   },
+   "SuiviOut": {
+    "properties": {
+     "unit_value_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Value Cents"
+     },
+     "basis": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Basis"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "stale": {
+      "type": "boolean",
+      "title": "Stale"
+     },
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     },
+     "variation_7d": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variation 7D"
+     },
+     "owned": {
+      "type": "boolean",
+      "title": "Owned"
+     }
+    },
+    "type": "object",
+    "required": [
+     "unit_value_cents",
+     "basis",
+     "as_of",
+     "stale",
+     "skin_id",
+     "name",
+     "icon_url",
+     "variation_7d",
+     "owned"
+    ],
+    "title": "SuiviOut"
    },
    "SyncOut": {
     "properties": {

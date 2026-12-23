@@ -1,6 +1,6 @@
 # CS2 Skin Tracker
 
-Projet parti de zéro le 2026-12-23. `docs/BRIEF.md` décrit un ancien projet : la référence pour la V1 est `.scratch/v1/spec.md`, avec `GLOSSARY.md` et `docs/adr/`. Commandes : voir `README.md`.
+Projet parti de zéro le 2026-12-23. `docs/BRIEF.md` décrit un ancien projet : les références sont `.scratch/v1/spec.md` et `.scratch/v2/spec.md`, avec `GLOSSARY.md` et `docs/adr/`. Commandes : voir `README.md`. Déploiement : `docs/DEPLOY.md`.
 
 ## Conventions
 
@@ -10,6 +10,8 @@ Projet parti de zéro le 2026-12-23. `docs/BRIEF.md` décrit un ancien projet : 
 - Après un changement de l'API : régénérer `frontend/openapi.json` puis `npm run gen:api`.
 - Frontend en Next.js 16 : lire `frontend/AGENTS.md` et la doc locale de Next avant de coder.
 - Les tests backend vident la base `cs_bot_test` : jamais une autre.
+- Jamais d'achat ni de vente automatique : l'utilisateur vend à la main sur CSFloat.
+- L'URL d'un webhook Discord est un secret : jamais renvoyée par l'API ni écrite dans les logs.
 
 ## Agent skills
 
