@@ -1,0 +1,14 @@
+# Chargé automatiquement par `docker compose up` en local. Ne pas utiliser en production.
+services:
+  web:
+    ports:
+      - "3000:3000"
+  api:
+    environment:
+      COOKIE_SECURE: "false"
+    ports:
+      - "8000:8000"
+  db:
+    ports:
+      # 5433 pour ne pas gêner un PostgreSQL déjà installé sur 5432.
+      - "5433:5432"

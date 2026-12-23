@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from datetime import datetime
 
 from sqlalchemy import Select, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cs_bot_api.models import FenetreVentes, Releve, Source, TypePrix
@@ -40,7 +41,7 @@ async def latest_points(
     query = _filter(
         select(Releve)
         .where(Releve.skin_id.in_(ids))
-        .distinct(Releve.skin_id)
+        .ext(distinct_on(Releve.skin_id))
         .order_by(Releve.skin_id, Releve.observed_at.desc()),
         serie,
     )

@@ -1,0 +1,1295 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "CS2 Skin Tracker",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/auth/register": {
+   "post": {
+    "summary": "Register",
+    "operationId": "register_auth_register_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Credentials"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "summary": "Login",
+    "operationId": "login_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Credentials"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "summary": "Logout",
+    "operationId": "logout_auth_logout_post",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/me": {
+   "get": {
+    "summary": "Me",
+    "operationId": "me_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me/steam": {
+   "put": {
+    "summary": "Set Steam Id",
+    "operationId": "set_steam_id_me_steam_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SteamIdIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SteamSyncOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/inventory": {
+   "get": {
+    "summary": "Inventory",
+    "operationId": "inventory_inventory_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InventoryOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/inventory/refresh": {
+   "post": {
+    "summary": "Refresh",
+    "operationId": "refresh_inventory_refresh_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SyncOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exemplaires/{exemplaire_id}": {
+   "patch": {
+    "summary": "Update Exemplaire",
+    "operationId": "update_exemplaire_exemplaires__exemplaire_id__patch",
+    "parameters": [
+     {
+      "name": "exemplaire_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Exemplaire Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExemplairePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExemplaireOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/skins/{skin_id}": {
+   "get": {
+    "summary": "Skin Detail",
+    "operationId": "skin_detail_skins__skin_id__get",
+    "parameters": [
+     {
+      "name": "skin_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Skin Id"
+      }
+     },
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "7d",
+        "30d",
+        "90d",
+        "all"
+       ],
+       "type": "string",
+       "default": "30d",
+       "title": "Period"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SkinDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/dashboard": {
+   "get": {
+    "summary": "Dashboard",
+    "operationId": "dashboard_dashboard_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Dashboard"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/status": {
+   "get": {
+    "summary": "Collection Status",
+    "operationId": "collection_status_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Status"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "type": "object",
+         "title": "Response Health Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Basis": {
+    "type": "string",
+    "enum": [
+     "cours",
+     "annonce"
+    ],
+    "title": "Basis"
+   },
+   "Credentials": {
+    "properties": {
+     "email": {
+      "type": "string",
+      "format": "email",
+      "title": "Email"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "email",
+     "password"
+    ],
+    "title": "Credentials"
+   },
+   "CurvePoint": {
+    "properties": {
+     "t": {
+      "type": "string",
+      "format": "date-time",
+      "title": "T"
+     },
+     "v": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "V"
+     }
+    },
+    "type": "object",
+    "required": [
+     "t",
+     "v"
+    ],
+    "title": "CurvePoint"
+   },
+   "Curves": {
+    "properties": {
+     "cours": {
+      "items": {
+       "$ref": "#/components/schemas/CurvePoint"
+      },
+      "type": "array",
+      "title": "Cours"
+     },
+     "annonces_skinport": {
+      "items": {
+       "$ref": "#/components/schemas/CurvePoint"
+      },
+      "type": "array",
+      "title": "Annonces Skinport"
+     },
+     "annonces_market_csgo": {
+      "items": {
+       "$ref": "#/components/schemas/CurvePoint"
+      },
+      "type": "array",
+      "title": "Annonces Market Csgo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cours",
+     "annonces_skinport",
+     "annonces_market_csgo"
+    ],
+    "title": "Curves"
+   },
+   "Dashboard": {
+    "properties": {
+     "total_value_cents": {
+      "type": "integer",
+      "title": "Total Value Cents"
+     },
+     "net_gain_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Gain Cents"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/SnapshotOut"
+      },
+      "type": "array",
+      "title": "History"
+     },
+     "gainers": {
+      "items": {
+       "$ref": "#/components/schemas/Mover"
+      },
+      "type": "array",
+      "title": "Gainers"
+     },
+     "losers": {
+      "items": {
+       "$ref": "#/components/schemas/Mover"
+      },
+      "type": "array",
+      "title": "Losers"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total_value_cents",
+     "net_gain_cents",
+     "history",
+     "gainers",
+     "losers"
+    ],
+    "title": "Dashboard"
+   },
+   "Estimate": {
+    "properties": {
+     "exemplaire_id": {
+      "type": "integer",
+      "title": "Exemplaire Id"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/CurvePoint"
+      },
+      "type": "array",
+      "title": "Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "exemplaire_id",
+     "points"
+    ],
+    "title": "Estimate"
+   },
+   "ExemplaireOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "purchase_price_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Price Cents"
+     },
+     "purchase_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Date"
+     },
+     "net_gain_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Gain Cents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "purchase_price_cents",
+     "purchase_date",
+     "net_gain_cents"
+    ],
+    "title": "ExemplaireOut"
+   },
+   "ExemplairePatch": {
+    "properties": {
+     "purchase_price_cents": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Price Cents"
+     },
+     "purchase_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchase Date"
+     }
+    },
+    "type": "object",
+    "title": "ExemplairePatch"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HoldingOut": {
+    "properties": {
+     "unit_value_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Value Cents"
+     },
+     "basis": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Basis"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "stale": {
+      "type": "boolean",
+      "title": "Stale"
+     },
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "total_value_cents": {
+      "type": "integer",
+      "title": "Total Value Cents"
+     },
+     "net_gain_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Gain Cents"
+     },
+     "variation_7d": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variation 7D"
+     },
+     "exemplaires": {
+      "items": {
+       "$ref": "#/components/schemas/ExemplaireOut"
+      },
+      "type": "array",
+      "title": "Exemplaires"
+     }
+    },
+    "type": "object",
+    "required": [
+     "unit_value_cents",
+     "basis",
+     "as_of",
+     "stale",
+     "skin_id",
+     "name",
+     "icon_url",
+     "count",
+     "total_value_cents",
+     "net_gain_cents",
+     "variation_7d",
+     "exemplaires"
+    ],
+    "title": "HoldingOut"
+   },
+   "InventoryOut": {
+    "properties": {
+     "synced_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Synced At"
+     },
+     "total_value_cents": {
+      "type": "integer",
+      "title": "Total Value Cents"
+     },
+     "net_gain_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Gain Cents"
+     },
+     "excluded_count": {
+      "type": "integer",
+      "title": "Excluded Count"
+     },
+     "skins": {
+      "items": {
+       "$ref": "#/components/schemas/HoldingOut"
+      },
+      "type": "array",
+      "title": "Skins"
+     }
+    },
+    "type": "object",
+    "required": [
+     "synced_at",
+     "total_value_cents",
+     "net_gain_cents",
+     "excluded_count",
+     "skins"
+    ],
+    "title": "InventoryOut"
+   },
+   "Me": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "steam_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Steam Id"
+     },
+     "inventory_synced_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inventory Synced At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "steam_id",
+     "inventory_synced_at"
+    ],
+    "title": "Me"
+   },
+   "Mover": {
+    "properties": {
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     },
+     "unit_value_cents": {
+      "type": "integer",
+      "title": "Unit Value Cents"
+     },
+     "variation_7d": {
+      "type": "number",
+      "title": "Variation 7D"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skin_id",
+     "name",
+     "icon_url",
+     "unit_value_cents",
+     "variation_7d"
+    ],
+    "title": "Mover"
+   },
+   "SkinDetail": {
+    "properties": {
+     "unit_value_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit Value Cents"
+     },
+     "basis": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Basis"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "stale": {
+      "type": "boolean",
+      "title": "Stale"
+     },
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     },
+     "stats": {
+      "$ref": "#/components/schemas/SkinStats"
+     },
+     "curves": {
+      "$ref": "#/components/schemas/Curves"
+     },
+     "exemplaires": {
+      "items": {
+       "$ref": "#/components/schemas/ExemplaireOut"
+      },
+      "type": "array",
+      "title": "Exemplaires"
+     },
+     "estimates": {
+      "items": {
+       "$ref": "#/components/schemas/Estimate"
+      },
+      "type": "array",
+      "title": "Estimates"
+     }
+    },
+    "type": "object",
+    "required": [
+     "unit_value_cents",
+     "basis",
+     "as_of",
+     "stale",
+     "skin_id",
+     "name",
+     "icon_url",
+     "stats",
+     "curves",
+     "exemplaires",
+     "estimates"
+    ],
+    "title": "SkinDetail"
+   },
+   "SkinStats": {
+    "properties": {
+     "variation_7d": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variation 7D"
+     },
+     "variation_30d": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variation 30D"
+     },
+     "peak_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Peak Cents"
+     },
+     "peak_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Peak At"
+     },
+     "drawdown_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drawdown Pct"
+     },
+     "sales_volume_7d": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sales Volume 7D"
+     },
+     "tracked_since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tracked Since"
+     }
+    },
+    "type": "object",
+    "required": [
+     "variation_7d",
+     "variation_30d",
+     "peak_cents",
+     "peak_at",
+     "drawdown_pct",
+     "sales_volume_7d",
+     "tracked_since"
+    ],
+    "title": "SkinStats"
+   },
+   "SnapshotOut": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "value_cents": {
+      "type": "integer",
+      "title": "Value Cents"
+     },
+     "net_gain_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Gain Cents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "value_cents",
+     "net_gain_cents"
+    ],
+    "title": "SnapshotOut"
+   },
+   "SourceStatus": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "last_run_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Run At"
+     },
+     "last_run_ok": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Run Ok"
+     },
+     "last_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Error"
+     },
+     "last_success_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Success At"
+     },
+     "points_24h": {
+      "type": "integer",
+      "title": "Points 24H"
+     },
+     "errors_24h": {
+      "type": "integer",
+      "title": "Errors 24H"
+     },
+     "total_points": {
+      "type": "integer",
+      "title": "Total Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source",
+     "last_run_at",
+     "last_run_ok",
+     "last_error",
+     "last_success_at",
+     "points_24h",
+     "errors_24h",
+     "total_points"
+    ],
+    "title": "SourceStatus"
+   },
+   "Status": {
+    "properties": {
+     "tracked_skins": {
+      "type": "integer",
+      "title": "Tracked Skins"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceStatus"
+      },
+      "type": "array",
+      "title": "Sources"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tracked_skins",
+     "sources"
+    ],
+    "title": "Status"
+   },
+   "SteamIdIn": {
+    "properties": {
+     "steam": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Steam"
+     }
+    },
+    "type": "object",
+    "required": [
+     "steam"
+    ],
+    "title": "SteamIdIn"
+   },
+   "SteamSyncOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "steam_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Steam Id"
+     },
+     "inventory_synced_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inventory Synced At"
+     },
+     "sync": {
+      "$ref": "#/components/schemas/SyncOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "email",
+     "steam_id",
+     "inventory_synced_at",
+     "sync"
+    ],
+    "title": "SteamSyncOut"
+   },
+   "SyncOut": {
+    "properties": {
+     "added": {
+      "type": "integer",
+      "title": "Added"
+     },
+     "removed": {
+      "type": "integer",
+      "title": "Removed"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "added",
+     "removed",
+     "total"
+    ],
+    "title": "SyncOut"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

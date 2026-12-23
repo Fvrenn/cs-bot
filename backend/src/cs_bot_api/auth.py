@@ -41,26 +41,30 @@ def decode_token(token: str, settings: Settings) -> int | None:
 
 
 class LoginLimiter:
-    """Compte les connexions ratées par (IP, email). En mémoire : l'API tourne en un exemplaire."""
+    """Compte les connexions ratées par email. En mémoire : l'API tourne en un exemplaire.
+
+    Pas par IP : derrière le relais de `web`, toutes les requêtes ont la même adresse, et se fier
+    à X-Forwarded-For laisserait contourner la limite en changeant d'en-tête.
+    """
 
     def __init__(self, max_failures: int, window: timedelta) -> None:
         self.max_failures = max_failures
         self.window = window
-        self._failures: dict[tuple[str, str], deque[datetime]] = defaultdict(deque)
+        self._failures: dict[str, deque[datetime]] = defaultdict(deque)
 
-    def _recent(self, key: tuple[str, str], now: datetime) -> deque[datetime]:
+    def _recent(self, key: str, now: datetime) -> deque[datetime]:
         failures = self._failures[key]
         while failures and now - failures[0] > self.window:
             failures.popleft()
         return failures
 
-    def blocked(self, key: tuple[str, str], now: datetime) -> bool:
+    def blocked(self, key: str, now: datetime) -> bool:
         return len(self._recent(key, now)) >= self.max_failures
 
-    def fail(self, key: tuple[str, str], now: datetime) -> None:
+    def fail(self, key: str, now: datetime) -> None:
         self._recent(key, now).append(now)
 
-    def reset(self, key: tuple[str, str]) -> None:
+    def reset(self, key: str) -> None:
         self._failures.pop(key, None)
 
 

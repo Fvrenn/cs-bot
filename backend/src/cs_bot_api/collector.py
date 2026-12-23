@@ -19,7 +19,7 @@ async def tracked_skins(session: AsyncSession) -> dict[str, int]:
         .where(Exemplaire.removed_at.is_(None))
         .distinct()
     )
-    return {name: skin_id for name, skin_id in rows.tuples()}
+    return {name: skin_id for name, skin_id in rows}
 
 
 async def collect(

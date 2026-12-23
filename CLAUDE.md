@@ -1,6 +1,15 @@
 # CS2 Skin Tracker
 
-Point de départ : `docs/BRIEF.md`.
+Projet parti de zéro le 2026-12-23. `docs/BRIEF.md` décrit un ancien projet : la référence pour la V1 est `.scratch/v1/spec.md`, avec `GLOSSARY.md` et `docs/adr/`. Commandes : voir `README.md`.
+
+## Conventions
+
+- Prix en centimes d'euro entiers, dates en UTC (`TIMESTAMPTZ`), aucun `any` en TypeScript.
+- Une courbe ou un calcul n'utilise qu'une seule source et un seul type de prix.
+- Vocabulaire du domaine en français, comme dans `GLOSSARY.md` (skin, exemplaire, relevé, cours…).
+- Après un changement de l'API : régénérer `frontend/openapi.json` puis `npm run gen:api`.
+- Frontend en Next.js 16 : lire `frontend/AGENTS.md` et la doc locale de Next avant de coder.
+- Les tests backend vident la base `cs_bot_test` : jamais une autre.
 
 ## Agent skills
 

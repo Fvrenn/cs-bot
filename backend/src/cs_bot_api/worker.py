@@ -8,7 +8,9 @@
 import asyncio
 import logging
 import signal
+import tempfile
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -30,6 +32,12 @@ log = logging.getLogger("cs_bot_api.worker")
 SOURCES: list[PriceSource] = [Skinport(), MarketCsgo()]
 # Pause entre deux inventaires : l'endpoint Steam bloque vite les rafales.
 INVENTORY_PAUSE_SECONDS = 10
+# Fichier touché chaque minute ; le healthcheck Docker vérifie qu'il est récent.
+HEARTBEAT = Path(tempfile.gettempdir()) / "cs-bot-worker-heartbeat"
+
+
+def heartbeat() -> None:
+    HEARTBEAT.touch()
 
 
 async def collect_all(client: httpx.AsyncClient) -> None:
@@ -98,6 +106,8 @@ async def main() -> None:
             id="inventories",
             next_run_time=datetime.now(UTC) + timedelta(minutes=1),
         )
+        scheduler.add_job(heartbeat, "interval", minutes=1, id="heartbeat")
+        heartbeat()
         scheduler.start()
         age = await last_run_age()
         if age is None or age > timedelta(minutes=50):

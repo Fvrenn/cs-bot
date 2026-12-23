@@ -100,15 +100,14 @@ async def login(
 ) -> Me:
     limiter: LoginLimiter = request.app.state.login_limiter
     email = body.email.lower()
-    key = (request.client.host if request.client else "?", email)
     now = datetime.now(UTC)
-    if limiter.blocked(key, now):
+    if limiter.blocked(email, now):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "trop_de_tentatives")
     user = await session.scalar(select(User).where(User.email == email))
     if user is None or not verify_password(body.password, user.password_hash):
-        limiter.fail(key, now)
+        limiter.fail(email, now)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "identifiants_invalides")
-    limiter.reset(key)
+    limiter.reset(email)
     set_session_cookie(response, user, settings)
     synced = user.inventory_synced_at
     if user.steam_id and (synced is None or now - synced > LOGIN_SYNC_MIN_INTERVAL):
