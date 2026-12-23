@@ -2,7 +2,7 @@ import logging
 from datetime import datetime
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cs_bot_api.models import CollectionRun, Exemplaire, Releve, Skin
@@ -20,6 +20,15 @@ async def tracked_skins(session: AsyncSession) -> dict[str, int]:
         .distinct()
     )
     return {name: skin_id for name, skin_id in rows}
+
+
+async def has_new_exemplaires(session: AsyncSession) -> bool:
+    """Un exemplaire actif est apparu après le dernier relevé : il n'a encore aucun prix."""
+    last_run = await session.scalar(select(func.max(CollectionRun.started_at)))
+    query = select(Exemplaire.id).where(Exemplaire.removed_at.is_(None))
+    if last_run is not None:
+        query = query.where(Exemplaire.first_seen_at > last_run)
+    return await session.scalar(query.limit(1)) is not None
 
 
 async def collect(

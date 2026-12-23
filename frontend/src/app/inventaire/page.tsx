@@ -71,7 +71,7 @@ export default function InventairePage() {
       {data.skins.length === 0 ? (
         <Card>
           <p className="text-sm text-muted">
-            Aucun skin valorisé pour l&apos;instant. Les prix arrivent au prochain relevé horaire.
+            Aucun skin valorisé pour l&apos;instant. Après un import, les prix arrivent en moins de 10 minutes.
           </p>
         </Card>
       ) : (

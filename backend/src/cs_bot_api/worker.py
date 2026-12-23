@@ -2,6 +2,8 @@
 
 - toutes les heures : relève chaque source, puis met à jour la valeur du jour
   de chaque utilisateur ;
+- toutes les 5 min : relevé de rattrapage si un inventaire a été importé depuis
+  le dernier relevé, pour ne pas attendre l'heure suivante ;
 - toutes les 6 h : réimporte l'inventaire Steam de chaque utilisateur.
 """
 
@@ -16,7 +18,7 @@ import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import func, select
 
-from cs_bot_api.collector import collect
+from cs_bot_api.collector import collect, has_new_exemplaires
 from cs_bot_api.config import get_settings
 from cs_bot_api.db import get_sessionmaker
 from cs_bot_api.inventory import sync_inventory
@@ -34,6 +36,10 @@ SOURCES: list[PriceSource] = [Skinport(), MarketCsgo()]
 INVENTORY_PAUSE_SECONDS = 10
 # Fichier touché chaque minute ; le healthcheck Docker vérifie qu'il est récent.
 HEARTBEAT = Path(tempfile.gettempdir()) / "cs-bot-worker-heartbeat"
+# Délai maximal avant les premiers prix d'un inventaire importé entre deux relevés.
+CATCH_UP_MINUTES = 5
+# Le relevé horaire et le rattrapage ne doivent jamais tourner en même temps.
+COLLECT_LOCK = asyncio.Lock()
 
 
 def heartbeat() -> None:
@@ -42,14 +48,22 @@ def heartbeat() -> None:
 
 async def collect_all(client: httpx.AsyncClient) -> None:
     settings = get_settings()
-    now = datetime.now(UTC).replace(second=0, microsecond=0)
-    async with get_sessionmaker()() as session:
+    async with COLLECT_LOCK, get_sessionmaker()() as session:
+        now = datetime.now(UTC).replace(second=0, microsecond=0)
         for source in SOURCES:
             run = await collect(session, source, client, now)
             log.info("Relevé %s : ok=%s, %s points", source.name, run.ok, run.points)
         user_ids = (await session.scalars(select(User.id))).all()
         for user_id in user_ids:
             await snapshot_portfolio(session, user_id, now, settings)
+
+
+async def catch_up(client: httpx.AsyncClient) -> None:
+    async with get_sessionmaker()() as session:
+        if not await has_new_exemplaires(session):
+            return
+    log.info("Nouveaux exemplaires depuis le dernier relevé : relevé de rattrapage")
+    await collect_all(client)
 
 
 async def sync_all_inventories(client: httpx.AsyncClient) -> None:
@@ -105,6 +119,15 @@ async def main() -> None:
             coalesce=True,
             id="inventories",
             next_run_time=datetime.now(UTC) + timedelta(minutes=1),
+        )
+        scheduler.add_job(
+            catch_up,
+            "interval",
+            minutes=CATCH_UP_MINUTES,
+            args=[client],
+            max_instances=1,
+            coalesce=True,
+            id="catch_up",
         )
         scheduler.add_job(heartbeat, "interval", minutes=1, id="heartbeat")
         heartbeat()

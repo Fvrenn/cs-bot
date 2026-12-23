@@ -8,7 +8,7 @@ import respx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cs_bot_api.collector import collect
+from cs_bot_api.collector import collect, has_new_exemplaires
 from cs_bot_api.config import get_settings
 from cs_bot_api.inventory import sync_inventory
 from cs_bot_api.models import PortfolioSnapshot, Releve, User
@@ -92,6 +92,24 @@ async def test_sold_skins_stop_being_tracked(session: AsyncSession) -> None:
             run = await collect(session, Skinport(), client, NOW)
 
     assert run.points == 0
+
+
+async def test_exemplaires_imported_after_the_last_run_need_a_catch_up(
+    session: AsyncSession,
+) -> None:
+    assert not await has_new_exemplaires(session)
+    user = await owner(session, [REDLINE])
+    assert await has_new_exemplaires(session)
+
+    with respx.mock as mock:
+        mock_sources(mock)
+        async with httpx.AsyncClient() as client:
+            await collect(session, Skinport(), client, NOW + timedelta(minutes=1))
+    assert not await has_new_exemplaires(session)
+
+    later = [InventoryItem(asset_id="99", market_hash_name=REDLINE, icon_url="")]
+    await sync_inventory(session, user, later, NOW + timedelta(minutes=30))
+    assert await has_new_exemplaires(session)
 
 
 async def test_daily_snapshot_is_overwritten_by_later_runs(session: AsyncSession) -> None:
