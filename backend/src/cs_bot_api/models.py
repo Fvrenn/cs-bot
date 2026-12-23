@@ -1,0 +1,122 @@
+from datetime import date, datetime
+from enum import StrEnum
+
+from sqlalchemy import (
+    BigInteger,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Source(StrEnum):
+    SKINPORT = "skinport"
+    MARKET_CSGO = "market_csgo"
+
+
+class TypePrix(StrEnum):
+    ANNONCE = "annonce"
+    VENTE = "vente"
+
+
+class FenetreVentes(StrEnum):
+    """Fenêtre glissante sur laquelle une source agrège ses ventes."""
+
+    H24 = "24h"
+    J7 = "7d"
+    J30 = "30d"
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(100))
+    steam_id: Mapped[str | None] = mapped_column(String(20))
+    inventory_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    exemplaires: Mapped[list["Exemplaire"]] = relationship(back_populates="user")
+
+
+class Skin(Base):
+    __tablename__ = "skins"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    market_hash_name: Mapped[str] = mapped_column(String(255), unique=True)
+    icon_url: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Exemplaire(Base):
+    __tablename__ = "exemplaires"
+    __table_args__ = (UniqueConstraint("user_id", "steam_asset_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"), index=True)
+    steam_asset_id: Mapped[str] = mapped_column(String(32))
+    purchase_price_cents: Mapped[int | None] = mapped_column(Integer)
+    purchase_date: Mapped[date | None] = mapped_column(Date)
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Renseigné quand l'exemplaire a quitté l'inventaire Steam (vendu, échangé).
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    user: Mapped[User] = relationship(back_populates="exemplaires")
+    skin: Mapped[Skin] = relationship()
+
+
+class Releve(Base):
+    __tablename__ = "releves"
+    __table_args__ = (
+        Index("ix_releves_serie", "skin_id", "source", "type_prix", "fenetre", "observed_at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"))
+    source: Mapped[str] = mapped_column(String(32))
+    type_prix: Mapped[str] = mapped_column(String(16))
+    # Nul pour une annonce.
+    fenetre: Mapped[str | None] = mapped_column(String(8))
+    price_cents: Mapped[int] = mapped_column(Integer)
+    volume: Mapped[int | None] = mapped_column(Integer)
+    currency: Mapped[str] = mapped_column(String(3), default="EUR")
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class CollectionRun(Base):
+    __tablename__ = "collection_runs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(32), index=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ok: Mapped[bool] = mapped_column(default=False)
+    points: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class PortfolioSnapshot(Base):
+    """Valeur totale de l'inventaire d'un utilisateur, une ligne par jour (UTC)."""
+
+    __tablename__ = "portfolio_snapshots"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    value_cents: Mapped[int] = mapped_column(Integer)
+    net_gain_cents: Mapped[int | None] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

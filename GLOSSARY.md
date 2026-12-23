@@ -32,6 +32,10 @@ _Avoid_: transaction, sale
 **Type de prix**:
 La nature d'un prix relevé : annonce ou vente.
 
+**Relevé**:
+Un prix observé pour un skin, sur une source, à un instant donné, avec son type de prix.
+_Avoid_: point, snapshot, quote
+
 **Source**:
 Une place de marché ou un service dont on relève les prix (Skinport, CSFloat, Steam…).
 _Avoid_: provider, marketplace, API

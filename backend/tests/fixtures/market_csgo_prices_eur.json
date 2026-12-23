@@ -1,0 +1,27 @@
+{
+ "success": true,
+ "time": 1798043565,
+ "currency": "EUR",
+ "items": [
+  {
+   "market_hash_name": "AK-47 | Redline (Field-Tested)",
+   "volume": 387,
+   "price": "23.166"
+  },
+  {
+   "market_hash_name": "AK-47 | Redline (Well-Worn)",
+   "volume": 18,
+   "price": "20.985"
+  },
+  {
+   "market_hash_name": "AK-47 | Slate (Field-Tested)",
+   "volume": 672,
+   "price": "3.725"
+  },
+  {
+   "market_hash_name": "★ Karambit | Doppler (Factory New)",
+   "volume": 64,
+   "price": "1082.736"
+  }
+ ]
+}

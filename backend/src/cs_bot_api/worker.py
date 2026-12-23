@@ -1,0 +1,112 @@
+"""Worker de relevés. Doit tourner en UN SEUL exemplaire, sinon les relevés sont doublés.
+
+- toutes les heures : relève chaque source, puis met à jour la valeur du jour
+  de chaque utilisateur ;
+- toutes les 6 h : réimporte l'inventaire Steam de chaque utilisateur.
+"""
+
+import asyncio
+import logging
+import signal
+from datetime import UTC, datetime, timedelta
+
+import httpx
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from sqlalchemy import func, select
+
+from cs_bot_api.collector import collect
+from cs_bot_api.config import get_settings
+from cs_bot_api.db import get_sessionmaker
+from cs_bot_api.inventory import sync_inventory
+from cs_bot_api.models import CollectionRun, User
+from cs_bot_api.portfolio import snapshot_portfolio
+from cs_bot_api.sources.base import PriceSource
+from cs_bot_api.sources.market_csgo import MarketCsgo
+from cs_bot_api.sources.skinport import Skinport
+from cs_bot_api.steam import fetch_inventory
+
+log = logging.getLogger("cs_bot_api.worker")
+
+SOURCES: list[PriceSource] = [Skinport(), MarketCsgo()]
+# Pause entre deux inventaires : l'endpoint Steam bloque vite les rafales.
+INVENTORY_PAUSE_SECONDS = 10
+
+
+async def collect_all(client: httpx.AsyncClient) -> None:
+    settings = get_settings()
+    now = datetime.now(UTC).replace(second=0, microsecond=0)
+    async with get_sessionmaker()() as session:
+        for source in SOURCES:
+            run = await collect(session, source, client, now)
+            log.info("Relevé %s : ok=%s, %s points", source.name, run.ok, run.points)
+        user_ids = (await session.scalars(select(User.id))).all()
+        for user_id in user_ids:
+            await snapshot_portfolio(session, user_id, now, settings)
+
+
+async def sync_all_inventories(client: httpx.AsyncClient) -> None:
+    async with get_sessionmaker()() as session:
+        users = (await session.scalars(select(User).where(User.steam_id.is_not(None)))).all()
+        for user in users:
+            try:
+                assert user.steam_id is not None
+                items = await fetch_inventory(client, user.steam_id)
+                result = await sync_inventory(session, user, items, datetime.now(UTC))
+                log.info("Inventaire %s : %s", user.id, result)
+            except Exception:
+                await session.rollback()
+                log.exception("Inventaire %s : échec", user.id)
+            await asyncio.sleep(INVENTORY_PAUSE_SECONDS)
+
+
+async def last_run_age() -> timedelta | None:
+    async with get_sessionmaker()() as session:
+        last = await session.scalar(select(func.max(CollectionRun.started_at)))
+    return datetime.now(UTC) - last if last else None
+
+
+async def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            loop.add_signal_handler(sig, stop.set)
+        except NotImplementedError:  # Windows : Ctrl+C lève KeyboardInterrupt
+            pass
+
+    async with httpx.AsyncClient() as client:
+        scheduler = AsyncIOScheduler(timezone="UTC")
+        # Minute 7 avec du jitter : jamais pile sur l'expiration du cache Skinport.
+        scheduler.add_job(
+            collect_all,
+            "cron",
+            minute=7,
+            jitter=120,
+            args=[client],
+            max_instances=1,
+            coalesce=True,
+            id="collect",
+        )
+        scheduler.add_job(
+            sync_all_inventories,
+            "interval",
+            hours=6,
+            args=[client],
+            max_instances=1,
+            coalesce=True,
+            id="inventories",
+            next_run_time=datetime.now(UTC) + timedelta(minutes=1),
+        )
+        scheduler.start()
+        age = await last_run_age()
+        if age is None or age > timedelta(minutes=50):
+            await collect_all(client)
+        log.info("Worker démarré")
+        await stop.wait()
+        log.info("Arrêt du worker")
+        scheduler.shutdown(wait=True)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

@@ -1,0 +1,352 @@
+[
+ {
+  "market_hash_name": "AK-47 | Redline (Well-Worn)",
+  "version": null,
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/ak-47-redline-well-worn",
+  "market_page": "https://skinport.com/market?item=Redline&cat=Rifle&type=AK-47",
+  "last_24_hours": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_7_days": {
+   "min": 16.08,
+   "max": 17.15,
+   "avg": 16.67,
+   "median": 16.76,
+   "volume": 6
+  },
+  "last_30_days": {
+   "min": 15.29,
+   "max": 20,
+   "avg": 17.07,
+   "median": 17.12,
+   "volume": 15
+  },
+  "last_90_days": {
+   "min": 15.29,
+   "max": 23.3,
+   "avg": 18.66,
+   "median": 18.4,
+   "volume": 50
+  }
+ },
+ {
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "version": "Sapphire",
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/karambit-doppler-factory-new",
+  "market_page": "https://skinport.com/market?item=Doppler&cat=Knife&type=Karambit",
+  "last_24_hours": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_7_days": {
+   "min": 3202.5,
+   "max": 3350.67,
+   "avg": 3276.59,
+   "median": 3276.58,
+   "volume": 2
+  },
+  "last_30_days": {
+   "min": 2930.97,
+   "max": 3350.67,
+   "avg": 3161.38,
+   "median": 3202.5,
+   "volume": 3
+  },
+  "last_90_days": {
+   "min": 2930.97,
+   "max": 3613,
+   "avg": 3240.77,
+   "median": 3202.5,
+   "volume": 5
+  }
+ },
+ {
+  "market_hash_name": "AK-47 | Redline (Field-Tested)",
+  "version": null,
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/ak-47-redline-field-tested",
+  "market_page": "https://skinport.com/market?item=Redline&cat=Rifle&type=AK-47",
+  "last_24_hours": {
+   "min": 20.46,
+   "max": 45,
+   "avg": 26.67,
+   "median": 22.82,
+   "volume": 6
+  },
+  "last_7_days": {
+   "min": 19.47,
+   "max": 129.99,
+   "avg": 30.86,
+   "median": 22.59,
+   "volume": 49
+  },
+  "last_30_days": {
+   "min": 16,
+   "max": 425,
+   "avg": 29.5,
+   "median": 20.69,
+   "volume": 277
+  },
+  "last_90_days": {
+   "min": 13.33,
+   "max": 2500,
+   "avg": 34.95,
+   "median": 22.99,
+   "volume": 885
+  }
+ },
+ {
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "version": "Phase 4",
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/karambit-doppler-factory-new",
+  "market_page": "https://skinport.com/market?item=Doppler&cat=Knife&type=Karambit",
+  "last_24_hours": {
+   "min": 1011.8,
+   "max": 1011.8,
+   "avg": 1011.8,
+   "median": 1011.8,
+   "volume": 1
+  },
+  "last_7_days": {
+   "min": 793.98,
+   "max": 1100,
+   "avg": 998.96,
+   "median": 1028.18,
+   "volume": 9
+  },
+  "last_30_days": {
+   "min": 781.69,
+   "max": 1170.02,
+   "avg": 965.61,
+   "median": 944.65,
+   "volume": 37
+  },
+  "last_90_days": {
+   "min": 781.69,
+   "max": 1425.2,
+   "avg": 1041.26,
+   "median": 1044.27,
+   "volume": 97
+  }
+ },
+ {
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "version": "Phase 3",
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/karambit-doppler-factory-new",
+  "market_page": "https://skinport.com/market?item=Doppler&cat=Knife&type=Karambit",
+  "last_24_hours": {
+   "min": 1075.47,
+   "max": 1075.47,
+   "avg": 1075.47,
+   "median": 1075.47,
+   "volume": 1
+  },
+  "last_7_days": {
+   "min": 840,
+   "max": 1075.47,
+   "avg": 968.38,
+   "median": 962.81,
+   "volume": 6
+  },
+  "last_30_days": {
+   "min": 727.26,
+   "max": 1075.47,
+   "avg": 881.65,
+   "median": 867.5,
+   "volume": 26
+  },
+  "last_90_days": {
+   "min": 727.26,
+   "max": 1273.56,
+   "avg": 970,
+   "median": 970.86,
+   "volume": 99
+  }
+ },
+ {
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "version": "Phase 1",
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/karambit-doppler-factory-new",
+  "market_page": "https://skinport.com/market?item=Doppler&cat=Knife&type=Karambit",
+  "last_24_hours": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_7_days": {
+   "min": 1041.39,
+   "max": 1041.39,
+   "avg": 1041.39,
+   "median": 1041.39,
+   "volume": 1
+  },
+  "last_30_days": {
+   "min": 763.25,
+   "max": 1171.91,
+   "avg": 913.83,
+   "median": 904.1,
+   "volume": 36
+  },
+  "last_90_days": {
+   "min": 763.25,
+   "max": 1429.51,
+   "avg": 1012.52,
+   "median": 1026,
+   "volume": 105
+  }
+ },
+ {
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "version": "Phase 2",
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/karambit-doppler-factory-new",
+  "market_page": "https://skinport.com/market?item=Doppler&cat=Knife&type=Karambit",
+  "last_24_hours": {
+   "min": 1350,
+   "max": 1410.92,
+   "avg": 1388.26,
+   "median": 1403.86,
+   "volume": 3
+  },
+  "last_7_days": {
+   "min": 1065.61,
+   "max": 1410.92,
+   "avg": 1314.79,
+   "median": 1350,
+   "volume": 7
+  },
+  "last_30_days": {
+   "min": 1057.6,
+   "max": 1568.85,
+   "avg": 1218.28,
+   "median": 1211.64,
+   "volume": 34
+  },
+  "last_90_days": {
+   "min": 1057.6,
+   "max": 1624.24,
+   "avg": 1339.09,
+   "median": 1350,
+   "volume": 79
+  }
+ },
+ {
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "version": "Ruby",
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/karambit-doppler-factory-new",
+  "market_page": "https://skinport.com/market?item=Doppler&cat=Knife&type=Karambit",
+  "last_24_hours": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_7_days": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_30_days": {
+   "min": 5898.63,
+   "max": 5898.63,
+   "avg": 5898.63,
+   "median": 5898.63,
+   "volume": 1
+  },
+  "last_90_days": {
+   "min": 5870.21,
+   "max": 6330.53,
+   "avg": 6033.12,
+   "median": 5898.63,
+   "volume": 3
+  }
+ },
+ {
+  "market_hash_name": "AK-47 | Slate (Field-Tested)",
+  "version": null,
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/ak-47-slate-field-tested",
+  "market_page": "https://skinport.com/market?item=Slate&cat=Rifle&type=AK-47",
+  "last_24_hours": {
+   "min": 3.07,
+   "max": 4.6,
+   "avg": 3.78,
+   "median": 3.62,
+   "volume": 10
+  },
+  "last_7_days": {
+   "min": 3.03,
+   "max": 8.81,
+   "avg": 3.71,
+   "median": 3.5,
+   "volume": 60
+  },
+  "last_30_days": {
+   "min": 2.44,
+   "max": 8.81,
+   "avg": 3.49,
+   "median": 3.36,
+   "volume": 253
+  },
+  "last_90_days": {
+   "min": 2.02,
+   "max": 16.62,
+   "avg": 3.55,
+   "median": 3.41,
+   "volume": 829
+  }
+ },
+ {
+  "market_hash_name": "★ Karambit | Doppler (Factory New)",
+  "version": "Black Pearl",
+  "currency": "EUR",
+  "item_page": "https://skinport.com/item/karambit-doppler-factory-new",
+  "market_page": "https://skinport.com/market?item=Doppler&cat=Knife&type=Karambit",
+  "last_24_hours": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_7_days": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_30_days": {
+   "min": null,
+   "max": null,
+   "avg": null,
+   "median": null,
+   "volume": 0
+  },
+  "last_90_days": {
+   "min": 6000,
+   "max": 6000,
+   "avg": 6000,
+   "median": 6000,
+   "volume": 1
+  }
+ }
+]
