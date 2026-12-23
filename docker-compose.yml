@@ -58,11 +58,7 @@ services:
       replicas: 1
     stop_grace_period: 60s
     healthcheck:
-      test:
-        - CMD
-        - python
-        - -c
-        - "import os, sys, tempfile, time; p = os.path.join(tempfile.gettempdir(), 'cs-bot-worker-heartbeat'); sys.exit(0 if time.time() - os.path.getmtime(p) < 180 else 1)"
+      test: ["CMD", "python", "-m", "cs_bot_api.healthcheck"]
       interval: 60s
       timeout: 5s
       start_period: 60s

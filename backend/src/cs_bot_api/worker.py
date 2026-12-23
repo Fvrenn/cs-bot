@@ -10,9 +10,7 @@
 import asyncio
 import logging
 import signal
-import tempfile
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import httpx
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -22,6 +20,7 @@ from cs_bot_api.alerting import check_alerts
 from cs_bot_api.collector import collect, has_new_tracked_skins
 from cs_bot_api.config import get_settings
 from cs_bot_api.db import get_sessionmaker
+from cs_bot_api.healthcheck import HEARTBEAT
 from cs_bot_api.inventory import sync_inventory
 from cs_bot_api.models import CollectionRun, User
 from cs_bot_api.portfolio import snapshot_portfolio
@@ -35,8 +34,6 @@ log = logging.getLogger("cs_bot_api.worker")
 SOURCES: list[PriceSource] = [Skinport(), MarketCsgo()]
 # Pause entre deux inventaires : l'endpoint Steam bloque vite les rafales.
 INVENTORY_PAUSE_SECONDS = 10
-# Fichier touché chaque minute ; le healthcheck Docker vérifie qu'il est récent.
-HEARTBEAT = Path(tempfile.gettempdir()) / "cs-bot-worker-heartbeat"
 # Délai maximal avant les premiers prix d'un inventaire importé entre deux relevés.
 CATCH_UP_MINUTES = 5
 # Le relevé horaire et le rattrapage ne doivent jamais tourner en même temps.
