@@ -99,5 +99,5 @@ async def test_webhook_url_never_reaches_the_logs(caplog: pytest.LogCaptureFixtu
         mock.post(url).mock(return_value=httpx.Response(204))
         async with httpx.AsyncClient() as client:
             await send(client, url, "test")
-    assert mock.calls.call_count == 1
+        assert mock.calls.call_count == 1  # respx vide le compteur en sortant du bloc
     assert "jeton-secret" not in caplog.text
