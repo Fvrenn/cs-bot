@@ -1,4 +1,3 @@
-import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -11,6 +10,7 @@ from cs_bot_api.api import account, alertes, holdings, overview, skins, suivis
 from cs_bot_api.auth import LoginLimiter
 from cs_bot_api.config import get_settings
 from cs_bot_api.db import get_engine
+from cs_bot_api.logs import configure_logging
 
 
 @asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    configure_logging()
     app = FastAPI(title="CS2 Skin Tracker", lifespan=lifespan)
     for module in (account, holdings, skins, suivis, alertes, overview):
         app.include_router(module.router)

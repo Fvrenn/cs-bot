@@ -1,7 +1,18 @@
+import logging
+
+import httpx
 import pytest
+import respx
 
 from cs_bot_api.alerts import Action, decide
-from cs_bot_api.discord import InvalidWebhook, alert_message, format_euros, validate_webhook
+from cs_bot_api.discord import (
+    InvalidWebhook,
+    alert_message,
+    format_euros,
+    send,
+    validate_webhook,
+)
+from cs_bot_api.logs import configure_logging
 from cs_bot_api.models import Sens, SerieAlerte
 
 UP = Sens.AU_DESSUS
@@ -79,3 +90,14 @@ def test_alert_message_names_skin_price_threshold_and_series() -> None:
     no_link = alert_message("X", DOWN, SerieAlerte.ANNONCE_SKINPORT, 100, 90, None)
     assert no_link.splitlines()[0].startswith("📉 **X** est passé en dessous de")
     assert len(no_link.splitlines()) == 2
+
+
+async def test_webhook_url_never_reaches_the_logs(caplog: pytest.LogCaptureFixture) -> None:
+    configure_logging()
+    url = "https://discord.com/api/webhooks/123/jeton-secret"
+    with caplog.at_level(logging.DEBUG), respx.mock as mock:
+        mock.post(url).mock(return_value=httpx.Response(204))
+        async with httpx.AsyncClient() as client:
+            await send(client, url, "test")
+    assert mock.calls.call_count == 1
+    assert "jeton-secret" not in caplog.text

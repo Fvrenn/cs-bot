@@ -22,6 +22,7 @@ from cs_bot_api.config import get_settings
 from cs_bot_api.db import get_sessionmaker
 from cs_bot_api.healthcheck import HEARTBEAT
 from cs_bot_api.inventory import sync_inventory
+from cs_bot_api.logs import configure_logging
 from cs_bot_api.models import CollectionRun, User
 from cs_bot_api.portfolio import snapshot_portfolio
 from cs_bot_api.sources.base import PriceSource
@@ -87,7 +88,7 @@ async def last_run_age() -> timedelta | None:
 
 
 async def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    configure_logging()
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGTERM, signal.SIGINT):
