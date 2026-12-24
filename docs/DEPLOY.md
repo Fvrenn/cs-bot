@@ -26,13 +26,9 @@ Projet `cs-bot` → **Project Environment** :
    L'API refuse de démarrer avec moins de 32 caractères.
 3. **Update**, puis **Deploy** sur `cs-bot-api`, puis `cs-bot-worker` et `cs-bot-web`.
 
-## Passer sur un vrai domaine en HTTPS
+## Adresse
 
-Le site répond pour l'instant sur une adresse `sslip.io` en HTTP, sans chiffrement : à remplacer avant d'y mettre un vrai mot de passe.
-
-1. Chez le registrar de `timothehege.fr`, créer un enregistrement A, par exemple `skins` → `147.79.21.142`.
-2. `cs-bot-web` → Domains → Add Domain : `skins.timothehege.fr`, port 3000, HTTPS activé, certificat Let's Encrypt. Supprimer le domaine `sslip.io`.
-3. Project Environment : `COOKIE_SECURE=true` et `APP_URL=https://skins.timothehege.fr`, puis redéployer `cs-bot-api` et `cs-bot-worker`.
+https://skin-tracker.timothehege.fr : enregistrement CNAME `skin-tracker` → `timothehege.fr` chez LWS (déjà présent), domaine HTTPS Let's Encrypt sur `cs-bot-web`, `COOKIE_SECURE=true` et `APP_URL` dans les variables du projet.
 
 ## Exploitation
 
