@@ -5,6 +5,7 @@ L'URL d'un webhook est un secret : elle n'apparaît dans aucun message d'erreur 
 
 import asyncio
 import re
+from dataclasses import dataclass
 
 import httpx
 
@@ -22,6 +23,9 @@ SERIE_LABELS = {
     SerieAlerte.ANNONCE_SKINPORT: "annonce Skinport la moins chère",
 }
 SENS_LABELS = {Sens.AU_DESSUS: "au-dessus de", Sens.EN_DESSOUS: "en dessous de"}
+# Limite de Discord pour le contenu d'un message.
+MAX_CONTENT = 2000
+MOUVEMENT_HEADER = "**Mouvements de prix** (cours Skinport, 7 j)"
 TEST_MESSAGE = "✅ Webhook relié à CS2 Skin Tracker. Tes alertes arriveront dans ce salon."
 
 
@@ -62,6 +66,48 @@ def alert_message(
     if link:
         lines.append(link)
     return "\n".join(lines)
+
+
+@dataclass(frozen=True)
+class LigneMouvement:
+    skin_name: str
+    avant_cents: int
+    apres_cents: int
+    pourcentage: float
+
+
+def mouvement_line(ligne: LigneMouvement) -> str:
+    icon = "📈" if ligne.apres_cents > ligne.avant_cents else "📉"
+    pct = f"{ligne.pourcentage:+.1f}".replace(".", ",")
+    return (
+        f"{icon} **{ligne.skin_name}** {pct} % "
+        f"({format_euros(ligne.avant_cents)} → {format_euros(ligne.apres_cents)})"
+    )
+
+
+def mouvement_messages(lignes: list[LigneMouvement], link: str | None) -> list[list[int]]:
+    """Répartit les lignes en messages sous la limite de Discord.
+
+    Renvoie les indices des lignes de chaque message ; `mouvement_content` en fait le texte.
+    """
+    groups: list[list[int]] = []
+    size = MAX_CONTENT
+    budget = MAX_CONTENT - len(MOUVEMENT_HEADER) - (len(link) + 1 if link else 0) - 1
+    for index, ligne in enumerate(lignes):
+        length = len(mouvement_line(ligne)) + 1
+        if not groups or size + length > budget:
+            groups.append([])
+            size = 0
+        groups[-1].append(index)
+        size += length
+    return groups
+
+
+def mouvement_content(lignes: list[LigneMouvement], link: str | None) -> str:
+    parts = [MOUVEMENT_HEADER, *(mouvement_line(ligne) for ligne in lignes)]
+    if link:
+        parts.append(link)
+    return "\n".join(parts)
 
 
 async def send(client: httpx.AsyncClient, url: str, content: str) -> None:

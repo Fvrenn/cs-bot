@@ -71,3 +71,34 @@ export function SkinIcon({ url, name, size = 40 }: { url: string | null; name: s
     <img src={`${url}/96fx96f`} alt={name} width={size} height={size} className="shrink-0 object-contain" />
   );
 }
+
+/** Boutons de choix d'une période ou d'un filtre, un seul actif. */
+export function Tabs<T extends string>({ options, value, onChange }: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="flex gap-1">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          onClick={() => onChange(option.value)}
+          className={`rounded-md px-2.5 py-1 text-sm ${
+            value === option.value ? "bg-accent text-white" : "text-muted hover:text-foreground"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export const PERIODES = [
+  { value: "24h", label: "24 h" },
+  { value: "7d", label: "7 j" },
+  { value: "30d", label: "30 j" },
+] as const;
+export type Periode = (typeof PERIODES)[number]["value"];

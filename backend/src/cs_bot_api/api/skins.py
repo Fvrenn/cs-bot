@@ -2,7 +2,7 @@ from datetime import UTC, datetime, time, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import exists, or_, select
+from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cs_bot_api.api.schemas import (
@@ -10,20 +10,22 @@ from cs_bot_api.api.schemas import (
     Curves,
     Estimate,
     ExemplaireOut,
+    Historique,
     SkinDetail,
     SkinStats,
 )
 from cs_bot_api.auth import AppSettings, CurrentUser, DbSession
-from cs_bot_api.models import Alerte, Exemplaire, Skin, Suivi
+from cs_bot_api.models import Exemplaire, SerieJour, Skin, Suivi
 from cs_bot_api.prices import (
     ANNONCES_MARKET_CSGO,
     ANNONCES_SKINPORT,
     COURS,
     Serie,
+    daily_points,
     latest_points,
     series_since,
 )
-from cs_bot_api.series import daily_last, with_gaps
+from cs_bot_api.series import daily_last, rolling_median, with_gaps
 from cs_bot_api.valuation import (
     Point,
     drawdown_from_peak,
@@ -41,6 +43,9 @@ HOURLY_GAP = timedelta(hours=2)
 DAILY_GAP = timedelta(days=2)
 # Au-delà, la courbe passe à un point par jour pour rester légère.
 HOURLY_MAX_SPAN = timedelta(days=90)
+# CSFloat n'a pas de vente tous les jours sur les skins rares : on ne coupe qu'après une semaine.
+HISTORY_GAP = timedelta(days=7)
+SMOOTHING = timedelta(days=7)
 
 
 def curve(points: list[Point]) -> list[CurvePoint]:
@@ -56,16 +61,6 @@ async def is_followed(session: AsyncSession, user_id: int, skin_id: int) -> bool
     return bool(await session.scalar(select(exists(query))))
 
 
-async def can_see_skin(session: AsyncSession, user_id: int, skin_id: int) -> bool:
-    """Un utilisateur ne voit que les skins qu'il possède, a possédés, suit ou vise d'une alerte."""
-    queries = [
-        select(Exemplaire.id).where(Exemplaire.user_id == user_id, Exemplaire.skin_id == skin_id),
-        select(Suivi.skin_id).where(Suivi.user_id == user_id, Suivi.skin_id == skin_id),
-        select(Alerte.id).where(Alerte.user_id == user_id, Alerte.skin_id == skin_id),
-    ]
-    return bool(await session.scalar(select(or_(*(exists(q) for q in queries)))))
-
-
 @router.get("/skins/{skin_id}")
 async def skin_detail(
     skin_id: int,
@@ -74,8 +69,9 @@ async def skin_detail(
     settings: AppSettings,
     period: Period = "30d",
 ) -> SkinDetail:
+    # Tout skin du catalogue s'ouvre : ses prix sont publics, les exemplaires restent les siens.
     skin = await session.get(Skin, skin_id)
-    if skin is None or not await can_see_skin(session, user.id, skin_id):
+    if skin is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "skin_introuvable")
     mine = (
         await session.scalars(
@@ -97,6 +93,8 @@ async def skin_detail(
     top = peak(cours_all)
 
     active = [e for e in mine if e.removed_at is None]
+    csfloat = rolling_median(await daily_points(session, skin_id, SerieJour.CSFLOAT), SMOOTHING)
+    cours_journalier = await daily_points(session, skin_id, SerieJour.COURS)
     first = cours_all[0] if cours_all else None
     estimates = []
     for e in active:
@@ -119,6 +117,7 @@ async def skin_detail(
         name=skin.market_hash_name,
         icon_url=skin.icon_url,
         suivi=await is_followed(session, user.id, skin_id),
+        owned=bool(active),
         unit_value_cents=valuation.price_cents if valuation else None,
         basis=valuation.basis if valuation else None,
         as_of=valuation.as_of if valuation else None,
@@ -136,6 +135,15 @@ async def skin_detail(
             cours=curve([p for p in cours_all if since is None or p.observed_at >= since]),
             annonces_skinport=curve(await load(ANNONCES_SKINPORT, since)),
             annonces_market_csgo=curve(await load(ANNONCES_MARKET_CSGO, since)),
+        ),
+        historique=Historique(
+            cours_journalier=[
+                CurvePoint(t=t, v=v) for t, v in with_gaps(cours_journalier, HISTORY_GAP)
+            ],
+            csfloat=[CurvePoint(t=t, v=v) for t, v in with_gaps(csfloat, HISTORY_GAP)],
+            csfloat_depuis=csfloat[0].observed_at.date() if csfloat else None,
+            variation_csfloat_90d=variation(csfloat, now, 90),
+            variation_csfloat_365d=variation(csfloat, now, 365),
         ),
         exemplaires=[
             ExemplaireOut(

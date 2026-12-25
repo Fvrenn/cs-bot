@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 const LINKS = [
   { href: "/", label: "Dashboard" },
   { href: "/inventaire", label: "Inventaire" },
+  { href: "/marche", label: "Marché" },
   { href: "/suivis", label: "Suivis" },
   { href: "/alertes", label: "Alertes" },
   { href: "/etat", label: "État" },

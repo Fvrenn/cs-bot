@@ -18,7 +18,7 @@ const MESSAGES: Record<string, string> = {
   steam_indisponible: "Steam ne répond pas pour le moment, réessaie dans quelques minutes.",
   actualisation_trop_rapprochee: "Patiente une minute entre deux actualisations.",
   exemplaire_introuvable: "Exemplaire introuvable.",
-  skin_introuvable: "Ce skin n'est ni dans ton inventaire ni dans tes suivis.",
+  skin_introuvable: "Skin introuvable.",
   alerte_introuvable: "Alerte introuvable.",
   trop_d_alertes: "Tu as atteint le maximum de 200 alertes.",
   trop_de_suivis: "Tu as atteint le maximum de 200 suivis.",

@@ -1,6 +1,6 @@
 # CS2 Skin Tracker
 
-Projet parti de zéro le 2026-12-23. `docs/BRIEF.md` décrit un ancien projet : les références sont `.scratch/v1/spec.md` et `.scratch/v2/spec.md`, avec `GLOSSARY.md` et `docs/adr/`. Commandes : voir `README.md`. Déploiement : `docs/DEPLOY.md`.
+Projet parti de zéro le 2026-12-23. `docs/BRIEF.md` décrit un ancien projet : les références sont `.scratch/v1/spec.md`, `.scratch/v2/spec.md` et `.scratch/v3/spec.md`, avec `GLOSSARY.md` et `docs/adr/`. Commandes : voir `README.md`. Déploiement : `docs/DEPLOY.md`.
 
 ## Conventions
 

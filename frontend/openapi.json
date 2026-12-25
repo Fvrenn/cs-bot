@@ -203,6 +203,45 @@
     }
    }
   },
+  "/me/palier": {
+   "put": {
+    "summary": "Set Palier",
+    "description": "Palier des mouvements en pourcentage, ou nul pour les couper.",
+    "operationId": "set_palier_me_palier_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PalierIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/me/discord/test": {
    "post": {
     "summary": "Test Discord Webhook",
@@ -631,6 +670,52 @@
     }
    }
   },
+  "/dashboard/variations": {
+   "get": {
+    "summary": "Inventory Variations",
+    "description": "Ce que chaque skin de l'inventaire a fait sur la p\u00e9riode, sur le cours.",
+    "operationId": "inventory_variations_dashboard_variations_get",
+    "parameters": [
+     {
+      "name": "periode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "24h",
+        "7d",
+        "30d"
+       ],
+       "type": "string",
+       "default": "24h",
+       "title": "Periode"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VariationsInventaire"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/status": {
    "get": {
     "summary": "Collection Status",
@@ -642,6 +727,52 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/Status"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/marche": {
+   "get": {
+    "summary": "Marche",
+    "description": "Plus fortes hausses et baisses du cours sur tout le catalogue.",
+    "operationId": "marche_marche_get",
+    "parameters": [
+     {
+      "name": "periode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "24h",
+        "7d",
+        "30d"
+       ],
+       "type": "string",
+       "default": "24h",
+       "title": "Periode"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Marche"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -952,19 +1083,12 @@
       "type": "array",
       "title": "History"
      },
-     "gainers": {
+     "derniers_mouvements": {
       "items": {
-       "$ref": "#/components/schemas/Mover"
+       "$ref": "#/components/schemas/MouvementOut"
       },
       "type": "array",
-      "title": "Gainers"
-     },
-     "losers": {
-      "items": {
-       "$ref": "#/components/schemas/Mover"
-      },
-      "type": "array",
-      "title": "Losers"
+      "title": "Derniers Mouvements"
      },
      "alertes_declenchees": {
       "items": {
@@ -979,8 +1103,7 @@
      "total_value_cents",
      "net_gain_cents",
      "history",
-     "gainers",
-     "losers",
+     "derniers_mouvements",
      "alertes_declenchees"
     ],
     "title": "Dashboard"
@@ -1113,6 +1236,68 @@
     },
     "type": "object",
     "title": "HTTPValidationError"
+   },
+   "Historique": {
+    "properties": {
+     "cours_journalier": {
+      "items": {
+       "$ref": "#/components/schemas/CurvePoint"
+      },
+      "type": "array",
+      "title": "Cours Journalier"
+     },
+     "csfloat": {
+      "items": {
+       "$ref": "#/components/schemas/CurvePoint"
+      },
+      "type": "array",
+      "title": "Csfloat"
+     },
+     "csfloat_depuis": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Csfloat Depuis"
+     },
+     "variation_csfloat_90d": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variation Csfloat 90D"
+     },
+     "variation_csfloat_365d": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variation Csfloat 365D"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cours_journalier",
+     "csfloat",
+     "csfloat_depuis",
+     "variation_csfloat_90d",
+     "variation_csfloat_365d"
+    ],
+    "title": "Historique",
+    "description": "Courbes journali\u00e8res longues, chacune d'une seule source."
    },
    "HoldingOut": {
     "properties": {
@@ -1278,6 +1463,173 @@
     ],
     "title": "InventoryOut"
    },
+   "Marche": {
+    "properties": {
+     "periode": {
+      "type": "string",
+      "enum": [
+       "24h",
+       "7d",
+       "30d"
+      ],
+      "title": "Periode"
+     },
+     "jour": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Jour"
+     },
+     "jour_reference": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Jour Reference"
+     },
+     "historique_depuis": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Historique Depuis"
+     },
+     "en_hausse": {
+      "type": "integer",
+      "title": "En Hausse"
+     },
+     "en_baisse": {
+      "type": "integer",
+      "title": "En Baisse"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "variation_mediane": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variation Mediane"
+     },
+     "hausses": {
+      "items": {
+       "$ref": "#/components/schemas/MarcheSkin"
+      },
+      "type": "array",
+      "title": "Hausses"
+     },
+     "baisses": {
+      "items": {
+       "$ref": "#/components/schemas/MarcheSkin"
+      },
+      "type": "array",
+      "title": "Baisses"
+     }
+    },
+    "type": "object",
+    "required": [
+     "periode",
+     "jour",
+     "jour_reference",
+     "historique_depuis",
+     "en_hausse",
+     "en_baisse",
+     "total",
+     "variation_mediane",
+     "hausses",
+     "baisses"
+    ],
+    "title": "Marche"
+   },
+   "MarcheSkin": {
+    "properties": {
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     },
+     "prix_cents": {
+      "type": "integer",
+      "title": "Prix Cents"
+     },
+     "prix_reference_cents": {
+      "type": "integer",
+      "title": "Prix Reference Cents"
+     },
+     "variation": {
+      "type": "number",
+      "title": "Variation"
+     },
+     "volume_7d": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Volume 7D"
+     },
+     "owned": {
+      "type": "boolean",
+      "title": "Owned"
+     },
+     "suivi": {
+      "type": "boolean",
+      "title": "Suivi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skin_id",
+     "name",
+     "icon_url",
+     "prix_cents",
+     "prix_reference_cents",
+     "variation",
+     "volume_7d",
+     "owned",
+     "suivi"
+    ],
+    "title": "MarcheSkin"
+   },
    "Me": {
     "properties": {
      "id": {
@@ -1314,6 +1666,17 @@
      "discord_configured": {
       "type": "boolean",
       "title": "Discord Configured"
+     },
+     "palier_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Palier Pct"
      }
     },
     "type": "object",
@@ -1322,12 +1685,17 @@
      "email",
      "steam_id",
      "inventory_synced_at",
-     "discord_configured"
+     "discord_configured",
+     "palier_pct"
     ],
     "title": "Me"
    },
-   "Mover": {
+   "MouvementOut": {
     "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
      "skin_id": {
       "type": "integer",
       "title": "Skin Id"
@@ -1347,24 +1715,63 @@
       ],
       "title": "Icon Url"
      },
-     "unit_value_cents": {
+     "prix_avant_cents": {
       "type": "integer",
-      "title": "Unit Value Cents"
+      "title": "Prix Avant Cents"
      },
-     "variation_7d": {
+     "prix_apres_cents": {
+      "type": "integer",
+      "title": "Prix Apres Cents"
+     },
+     "variation": {
       "type": "number",
-      "title": "Variation 7D"
+      "title": "Variation"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "notifie": {
+      "type": "boolean",
+      "title": "Notifie"
      }
     },
     "type": "object",
     "required": [
+     "id",
      "skin_id",
      "name",
      "icon_url",
-     "unit_value_cents",
-     "variation_7d"
+     "prix_avant_cents",
+     "prix_apres_cents",
+     "variation",
+     "created_at",
+     "notifie"
     ],
-    "title": "Mover"
+    "title": "MouvementOut"
+   },
+   "PalierIn": {
+    "properties": {
+     "palier_pct": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 100.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Palier Pct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "palier_pct"
+    ],
+    "title": "PalierIn"
    },
    "Sens": {
     "type": "string",
@@ -1446,11 +1853,18 @@
       "type": "boolean",
       "title": "Suivi"
      },
+     "owned": {
+      "type": "boolean",
+      "title": "Owned"
+     },
      "stats": {
       "$ref": "#/components/schemas/SkinStats"
      },
      "curves": {
       "$ref": "#/components/schemas/Curves"
+     },
+     "historique": {
+      "$ref": "#/components/schemas/Historique"
      },
      "exemplaires": {
       "items": {
@@ -1477,8 +1891,10 @@
      "name",
      "icon_url",
      "suivi",
+     "owned",
      "stats",
      "curves",
+     "historique",
      "exemplaires",
      "estimates"
     ],
@@ -1759,6 +2175,17 @@
       "type": "boolean",
       "title": "Discord Configured"
      },
+     "palier_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Palier Pct"
+     },
      "sync": {
       "$ref": "#/components/schemas/SyncOut"
      }
@@ -1770,6 +2197,7 @@
      "steam_id",
      "inventory_synced_at",
      "discord_configured",
+     "palier_pct",
      "sync"
     ],
     "title": "SteamSyncOut"
@@ -1924,6 +2352,106 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "VariationSkin": {
+    "properties": {
+     "skin_id": {
+      "type": "integer",
+      "title": "Skin Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "icon_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Icon Url"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "prix_cents": {
+      "type": "integer",
+      "title": "Prix Cents"
+     },
+     "prix_reference_cents": {
+      "type": "integer",
+      "title": "Prix Reference Cents"
+     },
+     "variation": {
+      "type": "number",
+      "title": "Variation"
+     },
+     "contribution_cents": {
+      "type": "integer",
+      "title": "Contribution Cents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "skin_id",
+     "name",
+     "icon_url",
+     "count",
+     "prix_cents",
+     "prix_reference_cents",
+     "variation",
+     "contribution_cents"
+    ],
+    "title": "VariationSkin",
+    "description": "Ce qu'un skin de l'inventaire a fait sur la p\u00e9riode, sur le cours."
+   },
+   "VariationsInventaire": {
+    "properties": {
+     "periode": {
+      "type": "string",
+      "enum": [
+       "24h",
+       "7d",
+       "30d"
+      ],
+      "title": "Periode"
+     },
+     "contribution_totale_cents": {
+      "type": "integer",
+      "title": "Contribution Totale Cents"
+     },
+     "hausses": {
+      "items": {
+       "$ref": "#/components/schemas/VariationSkin"
+      },
+      "type": "array",
+      "title": "Hausses"
+     },
+     "baisses": {
+      "items": {
+       "$ref": "#/components/schemas/VariationSkin"
+      },
+      "type": "array",
+      "title": "Baisses"
+     },
+     "sans_historique": {
+      "type": "integer",
+      "title": "Sans Historique"
+     }
+    },
+    "type": "object",
+    "required": [
+     "periode",
+     "contribution_totale_cents",
+     "hausses",
+     "baisses",
+     "sans_historique"
+    ],
+    "title": "VariationsInventaire"
    }
   }
  }

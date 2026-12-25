@@ -41,7 +41,8 @@ async def test_search_follow_and_open_a_skin_not_owned(
     assert (await client.get("/catalogue", params={"q": "%"})).status_code == 422  # trop court
     assert (await client.get("/catalogue", params={"q": "100%"})).json() == []
 
-    assert (await client.get(f"/skins/{asiimov}")).status_code == 404
+    # Tout skin du catalogue s'ouvre, même sans le suivre.
+    assert (await client.get(f"/skins/{asiimov}")).json()["suivi"] is False
     assert (await client.put(f"/suivis/{asiimov}")).status_code == 204
     assert (await client.put(f"/suivis/{asiimov}")).status_code == 204  # idempotent
     assert ASIIMOV in await tracked_skins(session)
@@ -57,7 +58,7 @@ async def test_search_follow_and_open_a_skin_not_owned(
 
     assert (await client.delete(f"/suivis/{asiimov}")).status_code == 204
     assert (await client.get("/suivis")).json() == []
-    assert (await client.get(f"/skins/{asiimov}")).status_code == 404
+    assert (await client.get("/skins/999999")).status_code == 404
     assert (await client.put("/suivis/999999")).status_code == 404
 
 
@@ -75,15 +76,12 @@ async def test_alert_lifecycle_and_isolation(
 
     await client.post("/auth/logout")
     await register(client)
-    # Un autre utilisateur ne voit ni ne touche l'alerte, et ne peut pas en poser
-    # sur un skin qu'il ne possède ni ne suit.
+    # Un autre utilisateur ne voit ni ne touche l'alerte.
     assert (await client.get("/alertes")).json() == []
     assert (await client.delete(f"/alertes/{created['id']}")).status_code == 404
     assert (await client.post(f"/alertes/{created['id']}/rearmer")).status_code == 404
-    assert (await client.post("/alertes", json=body)).status_code == 404
-    assert (await client.get(f"/skins/{asiimov}")).status_code == 404
+    assert (await client.post("/alertes", json={**body, "skin_id": 999999})).status_code == 404
 
-    await client.put(f"/suivis/{asiimov}")
     mine = (await client.post("/alertes", json={**body, "sens": "en_dessous"})).json()
     bad = {**body, "seuil_cents": 0}
     assert (await client.post("/alertes", json=bad)).status_code == 422

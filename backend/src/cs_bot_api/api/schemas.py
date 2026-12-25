@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -17,6 +18,12 @@ class Me(BaseModel):
     steam_id: str | None
     inventory_synced_at: datetime | None
     discord_configured: bool
+    # Palier des mouvements en pourcentage, nul quand ils sont coupés.
+    palier_pct: float | None
+
+
+class PalierIn(BaseModel):
+    palier_pct: float | None = Field(ge=1, le=100)
 
 
 class SteamIdIn(BaseModel):
@@ -97,13 +104,26 @@ class SkinStats(BaseModel):
     tracked_since: datetime | None
 
 
+class Historique(BaseModel):
+    """Courbes journalières longues, chacune d'une seule source."""
+
+    cours_journalier: list[CurvePoint]
+    # Médiane glissante sur 7 jours de la moyenne des ventes CSFloat.
+    csfloat: list[CurvePoint]
+    csfloat_depuis: date | None
+    variation_csfloat_90d: float | None
+    variation_csfloat_365d: float | None
+
+
 class SkinDetail(ValueOut):
     skin_id: int
     name: str
     icon_url: str | None
     suivi: bool
+    owned: bool
     stats: SkinStats
     curves: Curves
+    historique: Historique
     exemplaires: list[ExemplaireOut]
     estimates: list[Estimate]
 
@@ -114,12 +134,68 @@ class SnapshotOut(BaseModel):
     net_gain_cents: int | None
 
 
-class Mover(BaseModel):
+Periode = Literal["24h", "7d", "30d"]
+PERIODE_DAYS: dict[str, int] = {"24h": 1, "7d": 7, "30d": 30}
+
+
+class VariationSkin(BaseModel):
+    """Ce qu'un skin de l'inventaire a fait sur la période, sur le cours."""
+
     skin_id: int
     name: str
     icon_url: str | None
-    unit_value_cents: int
-    variation_7d: float
+    count: int
+    prix_cents: int
+    prix_reference_cents: int
+    variation: float
+    # Écart de prix multiplié par le nombre d'exemplaires possédés.
+    contribution_cents: int
+
+
+class VariationsInventaire(BaseModel):
+    periode: Periode
+    contribution_totale_cents: int
+    hausses: list[VariationSkin]
+    baisses: list[VariationSkin]
+    # Skins de l'inventaire sans cours assez ancien pour la période.
+    sans_historique: int
+
+
+class MouvementOut(BaseModel):
+    id: int
+    skin_id: int
+    name: str
+    icon_url: str | None
+    prix_avant_cents: int
+    prix_apres_cents: int
+    variation: float
+    created_at: datetime
+    notifie: bool
+
+
+class MarcheSkin(BaseModel):
+    skin_id: int
+    name: str
+    icon_url: str | None
+    prix_cents: int
+    prix_reference_cents: int
+    variation: float
+    volume_7d: int | None
+    owned: bool
+    suivi: bool
+
+
+class Marche(BaseModel):
+    periode: Periode
+    jour: date | None
+    jour_reference: date | None
+    historique_depuis: date | None
+    en_hausse: int
+    en_baisse: int
+    total: int
+    variation_mediane: float | None
+    hausses: list[MarcheSkin]
+    baisses: list[MarcheSkin]
 
 
 class CatalogueItem(BaseModel):
@@ -163,8 +239,7 @@ class Dashboard(BaseModel):
     total_value_cents: int
     net_gain_cents: int | None
     history: list[SnapshotOut]
-    gainers: list[Mover]
-    losers: list[Mover]
+    derniers_mouvements: list[MouvementOut]
     alertes_declenchees: list[AlerteOut]
 
 

@@ -110,6 +110,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/palier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Palier
+         * @description Palier des mouvements en pourcentage, ou nul pour les couper.
+         */
+        put: operations["set_palier_me_palier_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/discord/test": {
         parameters: {
             query?: never;
@@ -319,6 +339,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/dashboard/variations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inventory Variations
+         * @description Ce que chaque skin de l'inventaire a fait sur la période, sur le cours.
+         */
+        get: operations["inventory_variations_dashboard_variations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/status": {
         parameters: {
             query?: never;
@@ -328,6 +368,26 @@ export interface paths {
         };
         /** Collection Status */
         get: operations["collection_status_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/marche": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Marche
+         * @description Plus fortes hausses et baisses du cours sur tout le catalogue.
+         */
+        get: operations["marche_marche_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -448,10 +508,8 @@ export interface components {
             net_gain_cents: number | null;
             /** History */
             history: components["schemas"]["SnapshotOut"][];
-            /** Gainers */
-            gainers: components["schemas"]["Mover"][];
-            /** Losers */
-            losers: components["schemas"]["Mover"][];
+            /** Derniers Mouvements */
+            derniers_mouvements: components["schemas"]["MouvementOut"][];
             /** Alertes Declenchees */
             alertes_declenchees: components["schemas"]["AlerteOut"][];
         };
@@ -489,6 +547,22 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * Historique
+         * @description Courbes journalières longues, chacune d'une seule source.
+         */
+        Historique: {
+            /** Cours Journalier */
+            cours_journalier: components["schemas"]["CurvePoint"][];
+            /** Csfloat */
+            csfloat: components["schemas"]["CurvePoint"][];
+            /** Csfloat Depuis */
+            csfloat_depuis: string | null;
+            /** Variation Csfloat 90D */
+            variation_csfloat_90d: number | null;
+            /** Variation Csfloat 365D */
+            variation_csfloat_365d: number | null;
         };
         /** HoldingOut */
         HoldingOut: {
@@ -529,6 +603,53 @@ export interface components {
             /** Skins */
             skins: components["schemas"]["HoldingOut"][];
         };
+        /** Marche */
+        Marche: {
+            /**
+             * Periode
+             * @enum {string}
+             */
+            periode: "24h" | "7d" | "30d";
+            /** Jour */
+            jour: string | null;
+            /** Jour Reference */
+            jour_reference: string | null;
+            /** Historique Depuis */
+            historique_depuis: string | null;
+            /** En Hausse */
+            en_hausse: number;
+            /** En Baisse */
+            en_baisse: number;
+            /** Total */
+            total: number;
+            /** Variation Mediane */
+            variation_mediane: number | null;
+            /** Hausses */
+            hausses: components["schemas"]["MarcheSkin"][];
+            /** Baisses */
+            baisses: components["schemas"]["MarcheSkin"][];
+        };
+        /** MarcheSkin */
+        MarcheSkin: {
+            /** Skin Id */
+            skin_id: number;
+            /** Name */
+            name: string;
+            /** Icon Url */
+            icon_url: string | null;
+            /** Prix Cents */
+            prix_cents: number;
+            /** Prix Reference Cents */
+            prix_reference_cents: number;
+            /** Variation */
+            variation: number;
+            /** Volume 7D */
+            volume_7d: number | null;
+            /** Owned */
+            owned: boolean;
+            /** Suivi */
+            suivi: boolean;
+        };
         /** Me */
         Me: {
             /** Id */
@@ -541,19 +662,37 @@ export interface components {
             inventory_synced_at: string | null;
             /** Discord Configured */
             discord_configured: boolean;
+            /** Palier Pct */
+            palier_pct: number | null;
         };
-        /** Mover */
-        Mover: {
+        /** MouvementOut */
+        MouvementOut: {
+            /** Id */
+            id: number;
             /** Skin Id */
             skin_id: number;
             /** Name */
             name: string;
             /** Icon Url */
             icon_url: string | null;
-            /** Unit Value Cents */
-            unit_value_cents: number;
-            /** Variation 7D */
-            variation_7d: number;
+            /** Prix Avant Cents */
+            prix_avant_cents: number;
+            /** Prix Apres Cents */
+            prix_apres_cents: number;
+            /** Variation */
+            variation: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Notifie */
+            notifie: boolean;
+        };
+        /** PalierIn */
+        PalierIn: {
+            /** Palier Pct */
+            palier_pct: number | null;
         };
         /**
          * Sens
@@ -584,8 +723,11 @@ export interface components {
             icon_url: string | null;
             /** Suivi */
             suivi: boolean;
+            /** Owned */
+            owned: boolean;
             stats: components["schemas"]["SkinStats"];
             curves: components["schemas"]["Curves"];
+            historique: components["schemas"]["Historique"];
             /** Exemplaires */
             exemplaires: components["schemas"]["ExemplaireOut"][];
             /** Estimates */
@@ -663,6 +805,8 @@ export interface components {
             inventory_synced_at: string | null;
             /** Discord Configured */
             discord_configured: boolean;
+            /** Palier Pct */
+            palier_pct: number | null;
             sync: components["schemas"]["SyncOut"];
         };
         /** SuiviOut */
@@ -706,6 +850,44 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * VariationSkin
+         * @description Ce qu'un skin de l'inventaire a fait sur la période, sur le cours.
+         */
+        VariationSkin: {
+            /** Skin Id */
+            skin_id: number;
+            /** Name */
+            name: string;
+            /** Icon Url */
+            icon_url: string | null;
+            /** Count */
+            count: number;
+            /** Prix Cents */
+            prix_cents: number;
+            /** Prix Reference Cents */
+            prix_reference_cents: number;
+            /** Variation */
+            variation: number;
+            /** Contribution Cents */
+            contribution_cents: number;
+        };
+        /** VariationsInventaire */
+        VariationsInventaire: {
+            /**
+             * Periode
+             * @enum {string}
+             */
+            periode: "24h" | "7d" | "30d";
+            /** Contribution Totale Cents */
+            contribution_totale_cents: number;
+            /** Hausses */
+            hausses: components["schemas"]["VariationSkin"][];
+            /** Baisses */
+            baisses: components["schemas"]["VariationSkin"][];
+            /** Sans Historique */
+            sans_historique: number;
         };
     };
     responses: never;
@@ -902,6 +1084,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Me"];
+                };
+            };
+        };
+    };
+    set_palier_me_palier_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PalierIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1274,6 +1489,37 @@ export interface operations {
             };
         };
     };
+    inventory_variations_dashboard_variations_get: {
+        parameters: {
+            query?: {
+                periode?: "24h" | "7d" | "30d";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariationsInventaire"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     collection_status_status_get: {
         parameters: {
             query?: never;
@@ -1290,6 +1536,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    marche_marche_get: {
+        parameters: {
+            query?: {
+                periode?: "24h" | "7d" | "30d";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marche"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

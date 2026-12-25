@@ -22,6 +22,9 @@ _Avoid_: historique, cours estimé
 **Catalogue**:
 Tous les skins connus du marché, qu'un utilisateur les possède ou non.
 
+**Marché**:
+Tous les skins du catalogue, vus à travers leur cours journalier. Sert à repérer ce qui monte ou baisse ailleurs que dans l'inventaire.
+
 **Suivi**:
 Un skin qu'un utilisateur surveille sans le posséder. L'ensemble de ses suivis forme sa liste de suivi.
 _Avoid_: watchlist, favori
@@ -54,6 +57,13 @@ La source unique dont le cours sert à calculer les signaux. Ce n'est pas forcé
 L'évolution dans le temps du prix de vente médian d'un skin sur la source de référence, accompagné du nombre de ventes. C'est sur lui que portent les signaux.
 _Avoid_: courbe, tendance, prix du marché
 
+**Cours journalier**:
+La dernière valeur du cours d'un skin dans une journée UTC. Enregistré pour tout le catalogue, alors que les relevés horaires ne portent que sur les skins suivis.
+
+**Historique CSFloat**:
+La moyenne des ventes CSFloat d'un skin pour chaque jour, convertie en euros au taux du jour. Une courbe à part, jamais mélangée au cours.
+_Avoid_: cours CSFloat
+
 ## Signaux
 
 **Signal**:
@@ -73,3 +83,13 @@ Le moment où le prix d'une alerte franchit son seuil. L'alerte reste déclench�
 **Horizon**:
 La fenêtre de temps sur laquelle un signal est calculé : court terme (7 jours) ou tendance (30 à 90 jours). Indépendant de la période affichée sur le graphique.
 _Avoid_: période, timeframe
+
+**Palier**:
+L'écart en pourcentage entre le cours d'un skin et son repère qui provoque un mouvement. Réglé par l'utilisateur, 10 % par défaut.
+
+**Repère**:
+Le cours d'un skin au dernier mouvement (ou à son premier relevé) pour un utilisateur. Le palier suivant se mesure depuis lui.
+
+**Mouvement**:
+Le franchissement d'un palier par le cours d'un skin possédé ou suivi, détecté sans réglage de l'utilisateur : prix du repère, nouveau prix, date. Il est envoyé sur Discord.
+_Avoid_: alerte, signal

@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
+from cs_bot_api.marche import record_market_day
 from cs_bot_api.models import Alerte, CollectionRun, Exemplaire, Releve, Skin, Source, Suivi
 from cs_bot_api.sources.base import PriceSource
 
@@ -79,6 +80,7 @@ async def collect(
         quotes = await source.fetch(client)
         if source.name == CATALOGUE_SOURCE:
             await register_catalogue(session, {q.market_hash_name for q in quotes})
+            await record_market_day(session, quotes, now)
         tracked = await tracked_skins(session)
         releves = [
             Releve(

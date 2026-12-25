@@ -6,7 +6,7 @@ import httpx
 from fastapi import FastAPI
 from sqlalchemy import text
 
-from cs_bot_api.api import account, alertes, holdings, overview, skins, suivis
+from cs_bot_api.api import account, alertes, holdings, marche, overview, skins, suivis
 from cs_bot_api.auth import LoginLimiter
 from cs_bot_api.config import get_settings
 from cs_bot_api.db import get_engine
@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     configure_logging()
     app = FastAPI(title="CS2 Skin Tracker", lifespan=lifespan)
-    for module in (account, holdings, skins, suivis, alertes, overview):
+    for module in (account, holdings, skins, suivis, alertes, overview, marche):
         app.include_router(module.router)
 
     @app.get("/health")

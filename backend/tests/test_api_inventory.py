@@ -181,7 +181,7 @@ async def test_users_never_see_each_other(
     await register(client, "b@example.com")
 
     assert (await client.get("/inventory")).json()["skins"] == []
-    assert (await client.get(f"/skins/{redline_id}")).status_code == 404
+    assert (await client.get(f"/skins/{redline_id}")).json()["exemplaires"] == []
     patch = await client.patch(f"/exemplaires/{exemplaire.id}", json={"purchase_price_cents": 1})
     assert patch.status_code == 404
     assert (await client.get("/dashboard")).json()["total_value_cents"] == 0

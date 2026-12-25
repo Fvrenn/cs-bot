@@ -124,8 +124,7 @@ async def test_dashboard_movers(client: httpx.AsyncClient, session: AsyncSession
         await add_releve(session, skins[skin], COURS, old, now - timedelta(days=8))
         await add_releve(session, skins[skin], COURS, new, now - timedelta(hours=1))
 
-    data = (await client.get("/dashboard")).json()
-
-    assert data["total_value_cents"] == 2700
-    assert [(m["name"], m["variation_7d"]) for m in data["gainers"]] == [(REDLINE, 20.0)]
-    assert [(m["name"], m["variation_7d"]) for m in data["losers"]] == [(SLATE, -25.0)]
+    assert (await client.get("/dashboard")).json()["total_value_cents"] == 2700
+    data = (await client.get("/dashboard/variations", params={"periode": "7d"})).json()
+    assert [(m["name"], m["variation"]) for m in data["hausses"]] == [(REDLINE, 20.0)]
+    assert [(m["name"], m["variation"]) for m in data["baisses"]] == [(SLATE, -25.0)]

@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cs_bot_api import discord
-from cs_bot_api.api.schemas import Credentials, DiscordIn, Me, SteamIdIn, SyncOut
+from cs_bot_api.api.schemas import Credentials, DiscordIn, Me, PalierIn, SteamIdIn, SyncOut
 from cs_bot_api.auth import (
     COOKIE_NAME,
     AppSettings,
@@ -43,6 +43,7 @@ def to_me(user: User) -> Me:
         steam_id=user.steam_id,
         inventory_synced_at=user.inventory_synced_at,
         discord_configured=user.discord_webhook_url is not None,
+        palier_pct=user.palier_bps / 100 if user.palier_bps is not None else None,
     )
 
 
@@ -172,6 +173,14 @@ async def set_discord_webhook(
 @router.delete("/me/discord")
 async def remove_discord_webhook(user: CurrentUser, session: DbSession) -> Me:
     user.discord_webhook_url = None
+    await session.commit()
+    return to_me(user)
+
+
+@router.put("/me/palier")
+async def set_palier(body: PalierIn, user: CurrentUser, session: DbSession) -> Me:
+    """Palier des mouvements en pourcentage, ou nul pour les couper."""
+    user.palier_bps = round(body.palier_pct * 100) if body.palier_pct is not None else None
     await session.commit()
     return to_me(user)
 

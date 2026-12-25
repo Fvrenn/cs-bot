@@ -7,7 +7,7 @@ import { AlertForm, AlertList } from "@/components/alerts";
 import { FollowButton } from "@/components/follow-button";
 import { type ChartSeries, PriceChart } from "@/components/price-chart";
 import { PurchaseForm } from "@/components/purchase-form";
-import { Card, ErrorBox, Loading, PriceFreshness, SkinIcon, Stat } from "@/components/ui";
+import { Card, ErrorBox, Loading, PriceFreshness, SkinIcon, Stat, Tabs } from "@/components/ui";
 import { api, unwrap } from "@/lib/api";
 import { formatDateTime, formatEuros, formatPct, trendClass } from "@/lib/format";
 
@@ -19,10 +19,30 @@ const PERIODS = [
 ] as const;
 type Period = (typeof PERIODS)[number]["value"];
 
-const COLORS = { cours: "var(--accent)", skinport: "#e0a030", marketCsgo: "#9b6bd6", estimate: "var(--muted)" };
+const COLORS = {
+  cours: "var(--accent)",
+  skinport: "#e0a030",
+  marketCsgo: "#9b6bd6",
+  estimate: "var(--muted)",
+  csfloat: "#3fa66b",
+};
+
+const HISTORY_RANGES = [
+  { value: "90", label: "90 j" },
+  { value: "365", label: "1 an" },
+  { value: "all", label: "Tout" },
+] as const;
+type HistoryRange = (typeof HISTORY_RANGES)[number]["value"];
+
+function since(points: { t: string; v: number | null }[], range: HistoryRange) {
+  if (range === "all") return points;
+  const cutoff = Date.now() - Number(range) * 86_400_000;
+  return points.filter((p) => new Date(p.t).getTime() >= cutoff);
+}
 
 export function SkinView({ skinId }: { skinId: number }) {
   const [period, setPeriod] = useState<Period>("30d");
+  const [historyRange, setHistoryRange] = useState<HistoryRange>("365");
   const skin = useQuery({
     queryKey: ["skin", skinId, period],
     queryFn: async () =>
@@ -64,7 +84,7 @@ export function SkinView({ skinId }: { skinId: number }) {
             <PriceFreshness value={data} />
           </div>
         </div>
-        <FollowButton skinId={data.skin_id} followed={data.suivi} />
+        {!data.owned && <FollowButton skinId={data.skin_id} followed={data.suivi} />}
       </div>
 
       <Card className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -105,6 +125,50 @@ export function SkinView({ skinId }: { skinId: number }) {
         <p className="mt-2 text-xs text-muted">
           Les chiffres ci-dessus portent sur tout l&apos;historique du cours et ne dépendent pas de la
           période affichée. Le tracé estimé n&apos;entre dans aucun calcul.
+        </p>
+      </Card>
+
+      <Card>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-medium text-muted">Historique long</h2>
+          <Tabs options={HISTORY_RANGES} value={historyRange} onChange={setHistoryRange} />
+        </div>
+        <div className="mb-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <Stat
+            label="CSFloat sur 90 j"
+            value={formatPct(data.historique.variation_csfloat_90d)}
+            valueClass={trendClass(data.historique.variation_csfloat_90d)}
+          />
+          <Stat
+            label="CSFloat sur 1 an"
+            value={formatPct(data.historique.variation_csfloat_365d)}
+            valueClass={trendClass(data.historique.variation_csfloat_365d)}
+          />
+          <Stat
+            label="Historique CSFloat"
+            value={data.historique.csfloat_depuis ? `depuis ${data.historique.csfloat_depuis.slice(0, 4)}` : "—"}
+            hint={data.historique.csfloat_depuis ? undefined : "import dans le quart d'heure si tu suis ce skin"}
+          />
+        </div>
+        <PriceChart
+          series={[
+            {
+              name: "CSFloat (moyenne des ventes, médiane 7 j)",
+              points: since(data.historique.csfloat, historyRange),
+              color: COLORS.csfloat,
+            },
+            {
+              name: "Cours journalier Skinport",
+              points: since(data.historique.cours_journalier, historyRange),
+              color: COLORS.cours,
+            },
+          ]}
+        />
+        <p className="mt-2 text-xs text-muted">
+          CSFloat publie la moyenne des ventes de chaque jour, convertie ici en euros au taux du jour et
+          lissée sur 7 jours. Une vente chère pour ses stickers, son float ou sa phase la tire vers le haut,
+          et chaque place a son niveau de prix : regarde la forme de la courbe, pas son niveau. Pour le prix,
+          fie-toi au cours.
         </p>
       </Card>
 

@@ -7,7 +7,7 @@ L'app tourne sur le Dokploy du serveur (`http://147.79.21.142:3000`), comme les 
 | Service Dokploy | Dockerfile | Commande | Rôle |
 |---|---|---|---|
 | `cs-bot-api` | `backend/Dockerfile` | `/bin/sh -c "alembic upgrade head && exec uvicorn …"` | API. Applique les migrations au démarrage |
-| `cs-bot-worker` | `backend/Dockerfile` | `python -m cs_bot_api.worker` | Relevés, alertes Discord. **Un seul réplica** |
+| `cs-bot-worker` | `backend/Dockerfile` | `python -m cs_bot_api.worker` | Relevés, alertes et mouvements Discord, historique CSFloat. **Un seul réplica** |
 | `cs-bot-web` | `frontend/Dockerfile` | celle de l'image | Seul service public. Relaie `/api` vers `cs-bot-api` |
 
 - Base : `cs_bot` (UTF-8) sur `postgres-central`, joignable en interne à `postgres-central-awgqib:5432`.

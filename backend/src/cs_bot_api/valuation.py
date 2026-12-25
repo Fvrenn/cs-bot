@@ -66,13 +66,19 @@ def _pct(new: int, old: int) -> float:
     return round((new - old) / old * 100, 1)
 
 
-def variation(points: list[Point], now: datetime, days: int) -> float | None:
-    """Variation en % entre le dernier point et le dernier point d'il y a `days` jours ou plus."""
+def change_since(points: list[Point], now: datetime, days: int) -> tuple[Point, Point] | None:
+    """Le dernier point d'il y a `days` jours ou plus, et le dernier point."""
     cutoff = now - timedelta(days=days)
     before = [p for p in points if p.observed_at <= cutoff]
     if not points or not before or before[-1].price_cents == 0:
         return None
-    return _pct(points[-1].price_cents, before[-1].price_cents)
+    return before[-1], points[-1]
+
+
+def variation(points: list[Point], now: datetime, days: int) -> float | None:
+    """Variation en % entre le dernier point et le dernier point d'il y a `days` jours ou plus."""
+    change = change_since(points, now, days)
+    return _pct(change[1].price_cents, change[0].price_cents) if change else None
 
 
 def peak(points: list[Point]) -> Point | None:

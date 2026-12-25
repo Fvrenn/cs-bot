@@ -1,13 +1,13 @@
 """Lecture des relevés en base."""
 
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import UTC, datetime, time
 
 from sqlalchemy import Select, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cs_bot_api.models import FenetreVentes, Releve, Source, TypePrix
+from cs_bot_api.models import FenetreVentes, PrixJour, Releve, SerieJour, Source, TypePrix
 from cs_bot_api.valuation import Point, Valuation, value_skin
 
 Serie = tuple[Source, TypePrix, FenetreVentes | None]
@@ -61,6 +61,23 @@ async def series_since(
     for releve in await session.scalars(query.order_by(Releve.observed_at)):
         result[releve.skin_id].append(_point(releve))
     return result
+
+
+async def daily_points(session: AsyncSession, skin_id: int, serie: SerieJour) -> list[Point]:
+    """Les prix journaliers d'un skin, datés de minuit UTC, du plus ancien au plus récent."""
+    rows = await session.scalars(
+        select(PrixJour)
+        .where(PrixJour.skin_id == skin_id, PrixJour.serie == serie)
+        .order_by(PrixJour.day)
+    )
+    return [
+        Point(
+            observed_at=datetime.combine(r.day, time(), tzinfo=UTC),
+            price_cents=r.price_cents,
+            volume=r.volume,
+        )
+        for r in rows
+    ]
 
 
 async def valuations(

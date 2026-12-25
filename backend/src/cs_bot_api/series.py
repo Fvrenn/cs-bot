@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from statistics import median
 
 from cs_bot_api.valuation import Point
 
@@ -22,3 +23,24 @@ def daily_last(points: list[Point]) -> list[Point]:
     for point in points:
         by_day[point.observed_at.date()] = point
     return list(by_day.values())
+
+
+def rolling_median(points: list[Point], window: timedelta) -> list[Point]:
+    """Médiane des points des `window` derniers jours, sans regarder après chaque point.
+
+    Efface les jours isolés tirés par une vente exceptionnelle (stickers, float, phase).
+    """
+    smoothed: list[Point] = []
+    start = 0
+    for index, point in enumerate(points):
+        while point.observed_at - points[start].observed_at >= window:
+            start += 1
+        prices = [p.price_cents for p in points[start : index + 1]]
+        smoothed.append(
+            Point(
+                observed_at=point.observed_at,
+                price_cents=round(median(prices)),
+                volume=point.volume,
+            )
+        )
+    return smoothed

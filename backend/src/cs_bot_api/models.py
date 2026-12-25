@@ -48,6 +48,19 @@ class SerieAlerte(StrEnum):
     ANNONCE_SKINPORT = "annonce_skinport"
 
 
+class SerieJour(StrEnum):
+    """Une série de prix journaliers : une valeur par skin et par jour UTC."""
+
+    # Dernier cours du jour (ventes Skinport, 7 j), pour tout le catalogue.
+    COURS = "cours"
+    # Moyenne des ventes CSFloat du jour, convertie en euros (ADR 0004).
+    CSFLOAT = "csfloat"
+
+
+# Palier par défaut des mouvements, en points de base (1000 = 10 %).
+PALIER_PAR_DEFAUT_BPS = 1000
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -62,6 +75,10 @@ class User(Base):
     inventory_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Secret : permet d'écrire dans le salon. Jamais renvoyé par l'API ni écrit dans les logs.
     discord_webhook_url: Mapped[str | None] = mapped_column(Text)
+    # Écart qui provoque un mouvement, en points de base. Nul : mouvements coupés.
+    palier_bps: Mapped[int | None] = mapped_column(
+        Integer, default=PALIER_PAR_DEFAUT_BPS, server_default=str(PALIER_PAR_DEFAUT_BPS)
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     exemplaires: Mapped[list["Exemplaire"]] = relationship(back_populates="user")
@@ -126,6 +143,61 @@ class Alerte(Base):
 
     user: Mapped[User] = relationship()
     skin: Mapped[Skin] = relationship()
+
+
+class Repere(Base):
+    """Le cours d'un skin au dernier mouvement d'un utilisateur : le palier suivant part de lui."""
+
+    __tablename__ = "reperes"
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"), primary_key=True)
+    prix_cents: Mapped[int] = mapped_column(Integer)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Mouvement(Base):
+    """Un palier franchi par le cours d'un skin possédé ou suivi."""
+
+    __tablename__ = "mouvements"
+    __table_args__ = (Index("ix_mouvements_user_created", "user_id", "created_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"), index=True)
+    prix_avant_cents: Mapped[int] = mapped_column(Integer)
+    prix_apres_cents: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Nul tant que le message Discord n'est pas parti.
+    notifie_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    user: Mapped[User] = relationship()
+    skin: Mapped[Skin] = relationship()
+
+
+class PrixJour(Base):
+    __tablename__ = "prix_jours"
+    # Le marché lit tous les skins d'un même jour.
+    __table_args__ = (Index("ix_prix_jours_serie_day", "serie", "day"),)
+
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"), primary_key=True)
+    serie: Mapped[str] = mapped_column(String(16), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    price_cents: Mapped[int] = mapped_column(Integer)
+    # Ventes sur 7 j pour le cours, ventes du jour pour CSFloat.
+    volume: Mapped[int | None] = mapped_column(Integer)
+
+
+class HistoriqueImport(Base):
+    """Dernier import de l'historique CSFloat d'un skin, réussi ou non."""
+
+    __tablename__ = "historique_imports"
+
+    skin_id: Mapped[int] = mapped_column(ForeignKey("skins.id"), primary_key=True)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ok: Mapped[bool] = mapped_column(default=False)
 
 
 class Releve(Base):

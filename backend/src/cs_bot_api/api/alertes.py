@@ -8,9 +8,8 @@ from sqlalchemy.orm import selectinload
 
 from cs_bot_api.alerting import current_prices
 from cs_bot_api.api.schemas import AlerteIn, AlerteOut
-from cs_bot_api.api.skins import can_see_skin
 from cs_bot_api.auth import CurrentUser, DbSession
-from cs_bot_api.models import Alerte, Sens, SerieAlerte
+from cs_bot_api.models import Alerte, Sens, SerieAlerte, Skin
 
 router = APIRouter()
 
@@ -72,7 +71,7 @@ async def list_alertes(user: CurrentUser, session: DbSession) -> list[AlerteOut]
 
 @router.post("/alertes", status_code=status.HTTP_201_CREATED)
 async def create_alerte(body: AlerteIn, user: CurrentUser, session: DbSession) -> AlerteOut:
-    if not await can_see_skin(session, user.id, body.skin_id):
+    if await session.get(Skin, body.skin_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "skin_introuvable")
     count = await session.scalar(select(func.count()).where(Alerte.user_id == user.id))
     if (count or 0) >= MAX_ALERTES:
